@@ -1,24 +1,269 @@
 # 🚀 Project Title
-
+**ServiceHub : A Web-Based Multi-Service Booking and Management System**
 
 ## 📌 Overview
 
-*(Write a short, attractive description of your project in 2–3 lines.)*
-
+ServiceHub is a web platform for booking home services like plumbing,electrical work and cleaning. Users can browse services and book appointments online. Admins manage users, services, and bookings. Built with the MERN stack, it provides role-based access for users and admins.
+Also Implemented a Chatbot to support Users.
 
 ## 👥 Group Details
 
-* **Group Number:**
-* **Course Name:**
-* **Instructor:**
+* **Course Name:** Web Programming Lab and Project
+* **Instructor:** Abdul Wadud Shakib
 
 ### 🧑‍🤝‍🧑 Team Members
 
-| Name     | ID | Contribution     |
-| -------- | -- | ---------------- |
-| Member 1 | ID | Feature / Module |
-| Member 2 | ID | Feature / Module |
-| Member 3 | ID | Feature / Module |
-| Member 4 | ID | Feature / Module |
+|     Name          |   ID        | 
+|  ---------------- |  ---------- |
+| Samiha Islam      | 241-115-028 |
+| Nusrat Jahan Rahe | 232-115-068 | 
 
----
+
+## ✨ Features
+
+**Customers**
+1. Browse and search home services, categories, service details, and listed prices.
+2. Register, sign in, and manage a customer profile.
+3. Book available time slots with service, contact, and address details.
+4. View booking status, payment history, and printable receipts.
+5. Submit reviews for completed bookings.
+6. View announcements and contact support.
+
+**Administrators**
+
+1. Manage customers, administrator accounts, and services.
+2. Review and update bookings and payment statuses.
+3. Moderate customer reviews and publish announcements.
+4. View dashboard statistics, reports, and real-time booking notifications.
+
+**HubBot**
+1. AI-powered customer support chatbot using Google Gemini.
+2. Uses the active service catalog to answer service-related questions.
+3. Requires a Gemini API key configured in the backend environment.
+
+## 🖼️ Project Preview
+<img width="687" height="489" alt="image" src="https://github.com/user-attachments/assets/6161acea-f540-4a30-9c90-dad63280b2ec" />
+<img width="698" height="393" alt="image" src="https://github.com/user-attachments/assets/fc016525-ad86-4525-82c7-61df105ff303" />
+<img width="886" height="492" alt="image" src="https://github.com/user-attachments/assets/553b18f5-abfc-4c6a-81cb-0f8743f3d449" />
+<img width="844" height="491" alt="image" src="https://github.com/user-attachments/assets/b0f467e0-405e-4985-84ce-fe35354debaa" />
+<img width="956" height="492" alt="image" src="https://github.com/user-attachments/assets/c6f49f00-44fa-4199-89f6-621cf6da18bf" />
+<img width="860" height="487" alt="image" src="https://github.com/user-attachments/assets/1bf1f220-925a-48d3-a09c-04ecdce6a743" />
+<img width="817" height="489" alt="image" src="https://github.com/user-attachments/assets/7a95f7ad-3714-4b6b-a9ba-de890b182dc1" />
+<img width="959" height="453" alt="image" src="https://github.com/user-attachments/assets/638c1cb3-a236-48ce-87cd-3a0f4776eca6" />
+<img width="923" height="494" alt="image" src="https://github.com/user-attachments/assets/70029a6f-e8b4-4a6f-a4ac-7f00cbe72e8b" />
+<img width="326" height="426" alt="image" src="https://github.com/user-attachments/assets/bd78fb3a-1569-45cc-9f78-1ced3231bc37" />
+<img width="287" height="406" alt="image" src="https://github.com/user-attachments/assets/04088b4e-bfd9-4a97-8fd4-d37247f5fff3" />
+<img width="953" height="485" alt="image" src="https://github.com/user-attachments/assets/e12262a5-588b-4ebc-9548-3997042eac20" />
+<img width="942" height="449" alt="image" src="https://github.com/user-attachments/assets/2872597b-381e-40ea-a55f-02ecbf5771be" />
+<img width="944" height="398" alt="image" src="https://github.com/user-attachments/assets/329bd832-f301-49eb-89c3-31ef4727d7df" />
+
+
+### 🔹 ER Diagram
+<img width="1005" height="1023" alt="image" src="https://github.com/user-attachments/assets/41214913-f342-4b10-9020-098be98c8be3" />
+
+
+## 🏗️ Tech Stack
+
+**Frontend:**
+Built with Next.js App Router, React, and TypeScript. The interface uses responsive layouts, reusable components, Tailwind CSS, and custom CSS.
+Socket.IO supports real-time admin booking alerts.
+
+**Backend:**
+Built with Node.js, Express, and TypeScript. REST APIs handle authentication, service catalogs, bookings, payments, reviews, and admin operations. JWTs are stored in HTTP-only cookies, and passwords are hashed with bcrypt. HubBot connects to Google Gemini through the backend.
+
+**Database:**
+MongoDB with Mongoose stores users, services, categories, subcategories, slots, bookings, payments, reviews, notifications, and support messages. MongoDB transactions keep booking, payment, and slot updates consistent; transactions require a replica-set deployment.
+
+## ⚙️ Installation & Setup
+
+```bash
+# Clone the repository
+git clone (https://github.com/Nusrat-Rahe/Service_Hub)
+
+# Navigate to project folder
+cd your-repo
+
+# Install dependencies
+npm install
+
+# Run the project
+npm start
+
+
+## 🗂️Project Structure
+
+Service_Hub/
+├── backend/
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── tsconfig.json
+│   ├── src/
+│   │   ├── bookingReservations.ts
+│   │   ├── categorySeedData.ts
+│   │   ├── chatbotValidation.ts
+│   │   ├── realtime.ts
+│   │   ├── seedCategories.ts
+│   │   ├── seedServices.ts
+│   │   ├── server.ts
+│   │   ├── middleware/
+│   │   │   ├── requireAdmin.ts
+│   │   │   └── requireAuth.ts
+│   │   ├── models/
+│   │   │   ├── AdminBookingNotification.ts
+│   │   │   ├── Booking.ts
+│   │   │   ├── Category.ts
+│   │   │   ├── Notification.ts
+│   │   │   ├── Payment.ts
+│   │   │   ├── Review.ts
+│   │   │   ├── Service.ts
+│   │   │   ├── Slot.ts
+│   │   │   ├── Subcategory.ts
+│   │   │   ├── SupportMessage.ts
+│   │   │   └── User.ts
+│   │   └── routes/
+│   │       ├── admin.ts
+│   │       ├── auth.ts
+│   │       ├── categories.ts
+│   │       ├── chatbot.ts
+│   │       ├── reviews.ts
+│   │       ├── services.ts
+│   │       ├── slots.ts
+│   │       ├── support.ts
+│   │       └── user.ts
+│   └── tests/
+│       └── chatbotValidation.test.ts
+│
+└── frontend/
+    ├── .gitignore
+    ├── AGENTS.md
+    ├── README.md
+    ├── eslint.config.mjs
+    ├── next.config.mjs
+    ├── package.json
+    ├── package-lock.json
+    ├── tsconfig.json
+    ├── public/
+    │   ├── file.svg
+    │   ├── globe.svg
+    │   ├── next.svg
+    │   ├── vercel.svg
+    │   ├── window.svg
+    │   └── images/
+    │       ├── hero.jpg
+    │       └── services/
+    │           ├── ac-repair.jpg
+    │           ├── applience repair.jpeg
+    │           ├── cleaning.jpg
+    │           ├── electrical.jpg
+    │           ├── moving & shifting.png
+    │           ├── painting.png
+    │           ├── pest control.jpg
+    │           └── plumbing.jpg
+    └── src/
+        ├── app/
+        │   ├── error.tsx
+        │   ├── favicon.ico
+        │   ├── globals.css
+        │   ├── layout.tsx
+        │   ├── not-found.tsx
+        │   ├── (public)/
+        │   │   ├── ServiceDirectory.tsx
+        │   │   ├── layout.tsx
+        │   │   ├── page.tsx
+        │   │   ├── public.css
+        │   │   ├── help-center/
+        │   │   │   ├── FaqSection.tsx
+        │   │   │   ├── HelpCenterPage.tsx
+        │   │   │   └── page.tsx
+        │   │   ├── privacy/
+        │   │   │   └── page.tsx
+        │   │   ├── reviews/
+        │   │   │   └── page.tsx
+        │   │   ├── services/
+        │   │   │   ├── page.tsx
+        │   │   │   └── [serviceId]/
+        │   │   │       ├── page.tsx
+        │   │   │       ├── [serviceType]/
+        │   │   │       │   └── page.tsx
+        │   │   │       └── book/
+        │   │   │           ├── booking-wizard.css
+        │   │   │           └── page.tsx
+        │   │   └── terms/
+        │   │       └── page.tsx
+        │   ├── admin/
+        │   │   ├── AdminManagementPage.tsx
+        │   │   ├── AdminPaymentsManagementPage.tsx
+        │   │   ├── AdminShell.tsx
+        │   │   ├── DashboardOverview.tsx
+        │   │   ├── admin-data.ts
+        │   │   ├── admin.css
+        │   │   ├── layout.tsx
+        │   │   ├── page.tsx
+        │   │   ├── accounts/page.tsx
+        │   │   ├── bookings/page.tsx
+        │   │   ├── categories/page.tsx
+        │   │   ├── customers/page.tsx
+        │   │   ├── dashboard/page.tsx
+        │   │   ├── login/page.tsx
+        │   │   ├── notifications/page.tsx
+        │   │   ├── payments/page.tsx
+        │   │   ├── reports/page.tsx
+        │   │   ├── reviews/
+        │   │   │   ├── page.tsx
+        │   │   │   └── reviews.module.css
+        │   │   ├── services/page.tsx
+        │   │   └── users/page.tsx
+        │   └── user/
+        │       ├── layout.tsx
+        │       ├── bookings/
+        │       │   ├── booking-pages.css
+        │       │   ├── layout.tsx
+        │       │   ├── page.tsx
+        │       │   └── [bookingId]/
+        │       │       ├── page.tsx
+        │       │       └── payment/page.tsx
+        │       ├── dashboard/
+        │       │   ├── dashboard.css
+        │       │   └── page.tsx
+        │       ├── notifications/page.tsx
+        │       ├── payments/
+        │       │   ├── layout.tsx
+        │       │   ├── page.tsx
+        │       │   └── [paymentId]/page.tsx
+        │       ├── profile/page.tsx
+        │       └── reviews/page.tsx
+        ├── components/
+        │   ├── auth/
+        │   │   ├── AuthModal.tsx
+        │   │   ├── AuthProvider.tsx
+        │   │   ├── LoginForm.tsx
+        │   │   ├── PasswordField.tsx
+        │   │   └── RegisterForm.tsx
+        │   ├── chatbot/
+        │   │   ├── HubBot.module.css
+        │   │   └── HubBot.tsx
+        │   ├── home/
+        │   │   ├── HomeCategories.tsx
+        │   │   └── HomeSections.tsx
+        │   ├── layout/
+        │   │   ├── HomeSearch.tsx
+        │   │   ├── SiteFooter.tsx
+        │   │   └── SiteHeader.tsx
+        │   ├── reviews/
+        │   │   ├── ReviewCard.tsx
+        │   │   ├── ReviewTestimonials.tsx
+        │   │   └── reviews.module.css
+        │   ├── services/
+        │   │   ├── ServiceCategoryPage.tsx
+        │   │   └── ServiceTypeDetails.tsx
+        │   └── shared/
+        │       ├── ComingSoonPage.tsx
+        │       └── TakaSign.tsx
+        └── lib/
+            ├── api.ts
+            ├── auth.ts
+            ├── dhaka-date.ts
+            └── money.ts
+
