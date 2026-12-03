@@ -254,7 +254,7 @@ function BookingRequestContent() {
     setEmail(authenticatedUser.email);
   }
 
-  const canContinueSchedule = Boolean(selectedSlot?.available && address.trim() && category && selectedType);
+  const canContinueSchedule = Boolean(selectedSlot?.available && category && selectedType);
 
   return (
     <>
@@ -356,7 +356,6 @@ function BookingRequestContent() {
                     </div>
 
                     <div className="booking-schedule-fields">
-                      <label><span><MapPin size={16} />Service Address</span><input autoComplete="street-address" maxLength={300} onChange={(event) => setAddress(event.target.value)} placeholder="Street address, city" required value={address} /><small>Your service location</small></label>
                       <label><span><FileText size={16} />Special Instructions <small>(Optional)</small></span><textarea maxLength={1000} onChange={(event) => setNotes(event.target.value)} placeholder="e.g. Please bring necessary cleaning equipment…" rows={3} value={notes} /></label>
                     </div>
                     {!isLoadingUser && !user && <div className="booking-login-prompt"><span>Sign in is required to confirm a booking.</span><button className="booking-inline-link" onClick={() => setAuthModal("login")} type="button">Sign in</button></div>}
@@ -403,7 +402,6 @@ function BookingRequestContent() {
                         </button>
                       ))}
                     </div>
-                    <div className="booking-payment-security"><ShieldCheck size={25} /><span><strong>No payment details required</strong><small>bKash and Card are academic project simulations. No real transaction takes place; do not enter a PIN, OTP, or card information.</small></span></div>
                     <div className="booking-stage-actions">
                       <button className="button button-outline" onClick={() => setStep(2)} type="button"><ArrowLeft size={17} /> Back</button>
                       <button className="button" disabled={isSubmitting || !user} onClick={confirmBooking} type="button">{isSubmitting ? "Confirming…" : <><CalendarDays size={17} /> Confirm Booking <ArrowRight size={17} /></>}</button>

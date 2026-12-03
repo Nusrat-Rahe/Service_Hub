@@ -904,14 +904,6 @@
   font-weight: 750;
 }
 
-.popular-service-card:hover .popular-service-link span {
-  transform: translateX(3px);
-}
-
-.popular-service-link span {
-  transition: transform 180ms ease;
-}
-
 .popular-services-message {
   margin: 0 auto;
   color: #64748b;

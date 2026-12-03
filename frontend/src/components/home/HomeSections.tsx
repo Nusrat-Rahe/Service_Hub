@@ -109,7 +109,7 @@ export function PopularServices({ id }: { id: string }) {
                 <span className="popular-service-copy">
                   <strong>{service.name}</strong>
                   <span className="popular-service-description">{service.description}</span>
-                  <span className="popular-service-link">Explore <span aria-hidden="true">→</span></span>
+                  <span className="popular-service-link">Explore</span>
                 </span>
               </Link>
             ))}

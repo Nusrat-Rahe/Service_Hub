@@ -667,33 +667,6 @@
   background: #07875d;
 }
 
-.booking-payment-security {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 12px;
-  border-radius: 9px;
-  background: #eaf8f1;
-  color: #07875d;
-}
-
-.booking-payment-security > span {
-  display: grid;
-  gap: 4px;
-}
-
-.booking-payment-security strong {
-  color: #294438;
-  font-size: 11px;
-}
-
-.booking-payment-security small {
-  color: #6f8076;
-  font-size: 9px;
-  line-height: 1.5;
-}
-
 .booking-summary-card {
   overflow: hidden;
   background: #f3fbf7;

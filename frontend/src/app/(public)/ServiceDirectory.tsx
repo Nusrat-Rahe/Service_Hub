@@ -99,7 +99,7 @@ function ServiceDirectoryContent() {
                 <span className="service-tile-arrow" aria-hidden="true">↗</span>
                 <h3>{service.name}</h3>
                 <p>{service.description}</p>
-                <span className="service-tile-link">From {formatMoney(service.price)} <span aria-hidden="true">→</span></span>
+                <span className="service-tile-link">From {formatMoney(service.price)}</span>
               </Link>
             );
           })}</div>
