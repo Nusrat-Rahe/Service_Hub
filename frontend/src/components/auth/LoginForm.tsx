@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import type { SubmitEvent } from "react";
+import Link from "next/link";
 import PasswordField from "@/components/auth/PasswordField";
 import { loginUser, type AuthUser } from "@/lib/auth";
 
 export default function LoginForm({
   onSuccess,
+  onNavigateAway,
 }: {
   onSuccess: (user: AuthUser) => void;
+  onNavigateAway?: () => void;
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
@@ -52,13 +55,13 @@ export default function LoginForm({
 
       <div className="auth-password-label">
         <label htmlFor="password">Password</label>
-        <button
+        <Link
           className="auth-inline-button"
-          onClick={() => setMessage("Password reset is not available yet.")}
-          type="button"
+          href="/forgot-password"
+          onClick={onNavigateAway}
         >
           Forgot Password?
-        </button>
+        </Link>
       </div>
       <PasswordField
         autoComplete="current-password"

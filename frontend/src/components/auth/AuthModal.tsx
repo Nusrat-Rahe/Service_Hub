@@ -93,7 +93,7 @@ export default function AuthModal({
           </div>
 
           {isLogin ? (
-            <LoginForm onSuccess={onSuccess} />
+            <LoginForm onNavigateAway={onClose} onSuccess={onSuccess} />
           ) : (
             <RegisterForm onNavigateAway={onClose} onSuccess={onSuccess} />
           )}

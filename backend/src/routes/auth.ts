@@ -3,11 +3,53 @@ import type { Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import rateLimit from "express-rate-limit";
 import { User } from "../models/User";
+import {
+  createPasswordResetToken,
+  developmentPasswordResetDemoCodeMinBytes,
+  hashPasswordResetToken,
+  isPasswordResetTokenExpired,
+  isValidPasswordResetToken,
+  isValidResetPassword,
+  normalizePasswordResetEmail,
+  passwordResetDemoCodeMinBytes,
+  passwordResetTokenLifetimeMs,
+  verifyPasswordResetDemoCode,
+} from "../passwordReset";
 
 const router = Router();
 const cookieName = "servicehub_token";
 const tokenLifetimeMs = 7 * 24 * 60 * 60 * 1000;
+const resetRequestMessage =
+  "If an active account matches this email, you can continue with the password reset process.";
+const invalidResetRequestMessage =
+  "The reset request could not be verified. Check the email and verification code.";
+
+function createPasswordResetLimiter(limit: number, message: string) {
+  return rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({ message });
+    },
+  });
+}
+
+const forgotPasswordLimiter = createPasswordResetLimiter(
+  10,
+  "Too many reset requests. Please try again later.",
+);
+const demoTokenLimiter = createPasswordResetLimiter(
+  6,
+  "Too many verification attempts. Please try again later.",
+);
+const resetPasswordLimiter = createPasswordResetLimiter(
+  6,
+  "Too many password reset attempts. Please try again later.",
+);
 
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
@@ -52,6 +94,184 @@ function setAuthCookie(res: Response, user: { id: string; role: string }) {
     maxAge: tokenLifetimeMs,
   });
 }
+
+router.post(
+  "/forgot-password",
+  forgotPasswordLimiter,
+  async (req: Request, res: Response, next: NextFunction) => {
+    const body: unknown = req.body;
+    const email = normalizePasswordResetEmail(
+      typeof body === "object" && body !== null && !Array.isArray(body)
+        ? (body as Record<string, unknown>).email
+        : undefined,
+    );
+    if (!email) {
+      res.status(400).json({ message: "Enter a valid email address." });
+      return;
+    }
+
+    try {
+      const accountExists = Boolean(
+        await User.exists({ email, role: "user", status: "Active" }),
+      );
+      if (process.env.NODE_ENV === "development") {
+        res.json({
+          accountExists,
+          message: accountExists
+            ? resetRequestMessage
+            : "No active account was found for this email.",
+        });
+        return;
+      }
+      res.json({ message: resetRequestMessage });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.post(
+  "/reset-password/demo-token",
+  demoTokenLimiter,
+  async (req: Request, res: Response, next: NextFunction) => {
+    const body: unknown = req.body;
+    const request =
+      typeof body === "object" && body !== null && !Array.isArray(body)
+        ? (body as Record<string, unknown>)
+        : {};
+    const email = normalizePasswordResetEmail(request.email);
+    if (!email) {
+      res.status(400).json({ message: invalidResetRequestMessage });
+      return;
+    }
+
+    const configuredDemoCode = process.env.PASSWORD_RESET_DEMO_CODE;
+    const minimumDemoCodeBytes =
+      process.env.NODE_ENV === "development"
+        ? developmentPasswordResetDemoCodeMinBytes
+        : passwordResetDemoCodeMinBytes;
+    if (
+      !configuredDemoCode ||
+      Buffer.byteLength(configuredDemoCode, "utf8") < minimumDemoCodeBytes ||
+      Buffer.byteLength(configuredDemoCode, "utf8") > 256
+    ) {
+      res.status(503).json({
+        message: "Password reset is not configured on the server.",
+      });
+      return;
+    }
+    if (
+      !verifyPasswordResetDemoCode(
+        request.demoCode,
+        configuredDemoCode,
+        minimumDemoCodeBytes,
+      )
+    ) {
+      res.status(400).json({ message: invalidResetRequestMessage });
+      return;
+    }
+
+    try {
+      const user = await User.findOne({
+        email,
+        role: "user",
+        status: "Active",
+      }).select("_id");
+      if (!user) {
+        res.status(400).json({ message: invalidResetRequestMessage });
+        return;
+      }
+
+      const reset = createPasswordResetToken();
+      const update = await User.updateOne(
+        { _id: user._id, role: "user", status: "Active" },
+        {
+          $set: {
+            passwordResetTokenHash: reset.tokenHash,
+            passwordResetExpiresAt: reset.expiresAt,
+          },
+        },
+      );
+      if (update.matchedCount !== 1) {
+        res.status(400).json({ message: invalidResetRequestMessage });
+        return;
+      }
+      res.json({
+        message: "Verification succeeded. Set a new password to complete the reset.",
+        resetToken: reset.token,
+        expiresInSeconds: passwordResetTokenLifetimeMs / 1000,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.post(
+  "/reset-password",
+  resetPasswordLimiter,
+  async (req: Request, res: Response, next: NextFunction) => {
+    const body: unknown = req.body;
+    const request =
+      typeof body === "object" && body !== null && !Array.isArray(body)
+        ? (body as Record<string, unknown>)
+        : {};
+    if (!isValidPasswordResetToken(request.token)) {
+      res.status(400).json({ message: "This reset link is invalid or has expired. Start again." });
+      return;
+    }
+    if (!isValidResetPassword(request.password)) {
+      res.status(400).json({
+        message: "Password must be at least 8 characters and no more than 72 bytes.",
+      });
+      return;
+    }
+
+    const tokenHash = hashPasswordResetToken(request.token);
+    const now = new Date();
+    try {
+      const user = await User.findOne({
+        role: "user",
+        status: "Active",
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpiresAt: { $gt: now },
+      }).select("+passwordResetExpiresAt");
+      if (
+        !user ||
+        isPasswordResetTokenExpired(user.passwordResetExpiresAt, now.getTime())
+      ) {
+        res.status(400).json({ message: "This reset link is invalid or has expired. Start again." });
+        return;
+      }
+
+      const passwordHash = await bcrypt.hash(request.password, 12);
+      const updatedUser = await User.findOneAndUpdate(
+        {
+          _id: user._id,
+          role: "user",
+          status: "Active",
+          passwordResetTokenHash: tokenHash,
+          passwordResetExpiresAt: { $gt: new Date() },
+        },
+        {
+          $set: { passwordHash },
+          $unset: {
+            passwordResetTokenHash: 1,
+            passwordResetExpiresAt: 1,
+          },
+        },
+        { returnDocument: "after" },
+      ).select("_id");
+      if (!updatedUser) {
+        res.status(400).json({ message: "This reset link is invalid or has expired. Start again." });
+        return;
+      }
+      res.json({ message: "Your password has been reset. You can now sign in." });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.post(
   "/register",

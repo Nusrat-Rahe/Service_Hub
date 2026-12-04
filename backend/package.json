@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsx --test tests/chatbotValidation.test.ts tests/supportValidation.test.ts",
+    "test": "tsx --test tests/chatbotValidation.test.ts tests/supportValidation.test.ts tests/passwordReset.test.ts",
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "build": "tsc"

@@ -7,7 +7,10 @@ export type AuthUser = {
 
 type AuthResponse = {
   message?: string;
+  accountExists?: boolean;
   user?: AuthUser;
+  resetToken?: string;
+  expiresInSeconds?: number;
 };
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
@@ -58,4 +61,16 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
 export function logoutUser() {
   return postAuth("logout");
+}
+
+export function requestPasswordReset(email: string) {
+  return postAuth("forgot-password", { email });
+}
+
+export function createDemoPasswordResetToken(email: string, demoCode: string) {
+  return postAuth("reset-password/demo-token", { email, demoCode });
+}
+
+export function resetPassword(token: string, password: string) {
+  return postAuth("reset-password", { token, password });
 }
