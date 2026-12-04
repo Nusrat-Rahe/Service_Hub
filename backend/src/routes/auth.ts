@@ -403,7 +403,9 @@ router.get(
     }
 
     try {
-      const user = await User.findById(userId);
+      const user = await User.findById(userId).select(
+        "fullName email role status",
+      );
       if (!user || user.status === "Inactive") {
         res.clearCookie(cookieName, cookieOptions());
         res.status(401).json({ message: "Your account could not be found." });

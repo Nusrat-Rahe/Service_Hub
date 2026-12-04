@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Router } from "express";
+import type { NextFunction, Request, Response } from "express";
 import mongoose from "mongoose";
 import { requireAuth } from "../middleware/requireAuth";
 import { Booking } from "../models/Booking";
@@ -12,6 +13,7 @@ import { Service } from "../models/Service";
 import { Slot } from "../models/Slot";
 import { Subcategory } from "../models/Subcategory";
 import { User } from "../models/User";
+import { normalizeBangladeshPhone } from "../profileValidation";
 import { emitBookingNotification } from "../realtime";
 
 const router = Router();
@@ -19,6 +21,10 @@ router.use(requireAuth);
 
 function isText(value: unknown, maxLength: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
+}
+
+function isProfileBody(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 const paymentMethods = ["bkash", "card", "cod", "bkash_demo", "card_demo"] as const;
@@ -45,19 +51,34 @@ router.use((req, res, next) => {
 
 router.get("/profile", async (req, res, next) => {
   try {
-    const user = await User.findById(req.authUserId).select("fullName email role status").lean();
+    const user = await User.findById(req.authUserId).select(
+      "fullName phone address area email role status",
+    );
     if (!user || user.status === "Inactive") {
       res.status(404).json({ message: "Your account could not be found." });
       return;
     }
-    res.json({ user });
+    res.json({
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        phone: user.phone ?? "",
+        address: user.address ?? "",
+        area: user.area ?? "",
+      },
+    });
   } catch (error) {
     next(error);
   }
 });
 
 router.patch("/profile", async (req, res, next) => {
-  const { fullName } = req.body as Record<string, unknown>;
+  const body: unknown = req.body;
+  if (!isProfileBody(body)) {
+    res.status(400).json({ message: "Enter your profile information." });
+    return;
+  }
+  const { fullName } = body;
   if (
     typeof fullName !== "string" ||
     !fullName.trim() ||
@@ -66,17 +87,60 @@ router.patch("/profile", async (req, res, next) => {
     res.status(400).json({ message: "Name must be between 1 and 100 characters." });
     return;
   }
+
+  const updates: {
+    fullName: string;
+    phone?: string;
+    address?: string;
+    area?: string;
+  } = { fullName: fullName.trim() };
+
+  if (body.phone !== undefined) {
+    if (typeof body.phone !== "string") {
+      res.status(400).json({ message: "Enter a valid Bangladesh phone number." });
+      return;
+    }
+    const phone = normalizeBangladeshPhone(body.phone);
+    if (phone === null) {
+      res.status(400).json({ message: "Enter a valid Bangladesh phone number." });
+      return;
+    }
+    updates.phone = phone;
+  }
+  if (body.address !== undefined) {
+    if (typeof body.address !== "string" || body.address.trim().length > 300) {
+      res.status(400).json({ message: "Address must be 300 characters or fewer." });
+      return;
+    }
+    updates.address = body.address.trim();
+  }
+  if (body.area !== undefined) {
+    if (typeof body.area !== "string" || body.area.trim().length > 100) {
+      res.status(400).json({ message: "Area must be 100 characters or fewer." });
+      return;
+    }
+    updates.area = body.area.trim();
+  }
+
   try {
     const user = await User.findByIdAndUpdate(
       req.authUserId,
-      { fullName: fullName.trim() },
+      { $set: updates },
       { returnDocument: "after", runValidators: true },
-    ).select("fullName email role status");
+    ).select("fullName phone address area");
     if (!user) {
       res.status(404).json({ message: "Your account could not be found." });
       return;
     }
-    res.json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
+    res.json({
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        phone: user.phone ?? "",
+        address: user.address ?? "",
+        area: user.area ?? "",
+      },
+    });
   } catch (error) {
     next(error);
   }
@@ -147,7 +211,6 @@ router.get("/reviews", async (req, res, next) => {
           bookingId: { $ifNull: ["$booking._id", "$bookingId"] },
           bookingReference: { $ifNull: ["$booking.bookingId", ""] },
           customerName: { $ifNull: ["$customer.fullName", "$customerName"] },
-          customerProfileImage: { $ifNull: ["$customer.profileImage", ""] },
           serviceId: { $ifNull: ["$service._id", ""] },
           serviceImage: { $ifNull: ["$service.image", ""] },
           serviceName: { $ifNull: ["$service.name", "$serviceName"] },

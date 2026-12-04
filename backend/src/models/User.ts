@@ -16,6 +16,24 @@ const userSchema = new Schema(
       trim: true,
       maxlength: 254,
     },
+    phone: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 16,
+    },
+    address: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 300,
+    },
+    area: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 100,
+    },
     passwordHash: {
       type: String,
       required: true,

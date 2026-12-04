@@ -348,7 +348,6 @@ export type ReviewRecord = {
   bookingReference?: string;
   serviceId?: string;
   serviceImage?: string;
-  customerProfileImage?: string;
   customerName: string;
   serviceName: string;
   rating: number;
@@ -359,7 +358,7 @@ export type ReviewRecord = {
 
 export type PublicReviewRecord = Pick<
   ReviewRecord,
-  "_id" | "customerName" | "customerProfileImage" | "serviceName" | "serviceId" | "serviceImage" | "rating" | "comment" | "createdAt"
+  "_id" | "customerName" | "serviceName" | "serviceId" | "serviceImage" | "rating" | "comment" | "createdAt"
 > & { serviceId: string };
 
 export type ReviewPage = {
@@ -555,12 +554,29 @@ export function createReview(
   );
 }
 
-export function updateMyProfile(fullName: string) {
+export type UserProfile = {
+  id: string;
+  fullName: string;
+  phone: string;
+  address: string;
+  area: string;
+};
+
+export async function getMyProfile() {
+  return apiRequest<{ user: UserProfile }>("/api/user/profile");
+}
+
+export function updateMyProfile(profile: {
+  fullName: string;
+  phone: string;
+  address: string;
+  area: string;
+}) {
   return apiRequest<{
-    user: { id: string; fullName: string; email: string; role: "user" | "admin" };
+    user: UserProfile;
   }>("/api/user/profile", {
     method: "PATCH",
-    body: JSON.stringify({ fullName }),
+    body: JSON.stringify(profile),
   });
 }
 

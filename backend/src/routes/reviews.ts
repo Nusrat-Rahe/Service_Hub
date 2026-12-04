@@ -66,7 +66,6 @@ const eligibleReviewStages = [
   {
     $project: {
       customerName: "$customer.fullName",
-      customerProfileImage: "$customer.profileImage",
       serviceName: "$service.name",
       serviceImage: "$service.image",
       serviceId: "$service._id",
@@ -92,7 +91,6 @@ router.get("/testimonials", async (req, res, next) => {
       reviews: Array<{
         _id: string;
         customerName: string;
-        customerProfileImage?: string;
         serviceName: string;
         serviceId: string;
         serviceImage: string;

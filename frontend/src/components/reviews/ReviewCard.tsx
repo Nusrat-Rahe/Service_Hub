@@ -42,9 +42,7 @@ export function PublicReviewCard({ review }: { review: PublicReviewRecord }) {
     <article className={styles.reviewCard}>
       <header className={styles.reviewCardHeader}>
         <span aria-hidden="true" className={styles.reviewAvatar}>
-          {review.customerProfileImage ? (
-            <Image alt="" fill sizes="34px" src={review.customerProfileImage} unoptimized />
-          ) : initials(review.customerName)}
+          {initials(review.customerName)}
         </span>
         <div className={styles.reviewIdentity}>
           <strong className={styles.reviewCustomerName} title={review.customerName}>{review.customerName}</strong>
