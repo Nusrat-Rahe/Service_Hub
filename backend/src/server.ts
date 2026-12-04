@@ -1,5 +1,6 @@
 import "dotenv/config";
 
+import dns from "node:dns";
 import { createServer } from "node:http";
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -31,6 +32,31 @@ const io = new Server(httpServer, {
   },
 });
 configureSocketServer(io);
+
+async function configureAtlasDnsFallback(mongoUri: string) {
+  const match = mongoUri.match(/^mongodb\+srv:\/\/(?:[^@/]+@)?([^/?]+)/i);
+  const hostname = match?.[1];
+  if (!hostname) {
+    return;
+  }
+
+  const lookups = await Promise.allSettled([
+    dns.promises.resolveSrv(`_mongodb._tcp.${hostname}`),
+    dns.promises.resolveTxt(hostname),
+  ]);
+  const hasBadResponse = lookups.some(
+    (result) =>
+      result.status === "rejected" &&
+      result.reason instanceof Error &&
+      "code" in result.reason &&
+      result.reason.code === "EBADRESP",
+  );
+
+  if (hasBadResponse) {
+    dns.setServers(["1.1.1.1", "1.0.0.1"]);
+    console.warn("System DNS returned an invalid Atlas response; retrying DNS via Cloudflare.");
+  }
+}
 
 io.use(async (socket, next) => {
   try {
@@ -104,6 +130,7 @@ async function startServer() {
     throw new Error("JWT_SECRET must be set to a random value at least 32 bytes long.");
   }
 
+  await configureAtlasDnsFallback(mongoUri);
   await mongoose.connect(mongoUri);
   await seedServices();
   await seedCategories();
