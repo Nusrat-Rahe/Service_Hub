@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareText,
   Paintbrush,
   PawPrint,
   PlugZap,
@@ -99,6 +100,7 @@ const navigation: {
   { name: "Browse Services", href: "/services", icon: Search },
   { name: "My Bookings", href: "/user/bookings", icon: CalendarDays },
   { name: "My Reviews", href: "/user/reviews", icon: Star },
+  { name: "Support Center", href: "/user/support", icon: MessageSquareText },
   { name: "Payment History", href: "/user/payments", icon: CreditCard },
   { name: "Notifications", href: "/user/notifications", icon: Bell },
   { name: "Profile", href: "/user/profile", icon: UserRound },
@@ -204,9 +206,9 @@ function Sidebar({
               <Heart aria-hidden="true" fill="currentColor" size={17} />
             </span>
             <strong>Need a hand?</strong>
-            <p>Get in touch with the ServiceHub team.</p>
-            <Link href="/#contact" onClick={onClose}>
-              Contact us <ArrowRight aria-hidden="true" size={14} />
+            <p>View your conversations with our support team.</p>
+            <Link href="/user/support" onClick={onClose}>
+              Open support <ArrowRight aria-hidden="true" size={14} />
             </Link>
           </div>
           <button

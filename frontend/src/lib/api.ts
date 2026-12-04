@@ -564,14 +564,79 @@ export function updateMyProfile(fullName: string) {
   });
 }
 
-export function sendSupportMessage(input: {
+export type SupportConversationStatus = "New" | "In Progress" | "Resolved";
+export type SupportMessageEntry = {
+  id: string;
+  senderRole: "user" | "admin";
+  senderId: string | null;
+  senderName: string;
+  message: string;
+  createdAt: string;
+};
+export type SupportConversation = {
+  id: string;
+  userId: string | null;
   fullName: string;
   email: string;
   subject: string;
-  message: string;
-}) {
-  return apiRequest<{ message: string }>("/api/support", {
+  status: SupportConversationStatus;
+  createdAt: string;
+  updatedAt: string;
+  messages: SupportMessageEntry[];
+};
+export type SupportConversationSummary = Omit<SupportConversation, "messages"> & {
+  latestMessage: string;
+  latestMessageRole: "user" | "admin";
+  messageCount: number;
+};
+
+export function getMySupportConversations() {
+  return apiRequest<{ conversations: SupportConversationSummary[] }>("/api/support/mine");
+}
+
+export function getMySupportConversation(id: string) {
+  return apiRequest<{ conversation: SupportConversation }>(
+    `/api/support/mine/${encodeURIComponent(id)}`,
+  );
+}
+
+export function createSupportConversation(input: { subject: string; message: string }) {
+  return apiRequest<{ message: string; conversation: SupportConversation }>("/api/support", {
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+export function replyToMySupportConversation(id: string, message: string) {
+  return apiRequest<{ message: string; conversation: SupportConversation }>(
+    `/api/support/mine/${encodeURIComponent(id)}/messages`,
+    { method: "POST", body: JSON.stringify({ message }) },
+  );
+}
+
+export function getAdminSupportConversations() {
+  return apiRequest<{ conversations: SupportConversationSummary[] }>("/api/support/admin");
+}
+
+export function getAdminSupportConversation(id: string) {
+  return apiRequest<{ conversation: SupportConversation }>(
+    `/api/support/admin/${encodeURIComponent(id)}`,
+  );
+}
+
+export function replyToAdminSupportConversation(id: string, message: string) {
+  return apiRequest<{ message: string; conversation: SupportConversation }>(
+    `/api/support/admin/${encodeURIComponent(id)}/messages`,
+    { method: "POST", body: JSON.stringify({ message }) },
+  );
+}
+
+export function updateAdminSupportConversationStatus(
+  id: string,
+  status: SupportConversationStatus,
+) {
+  return apiRequest<{ message: string; conversation: SupportConversation }>(
+    `/api/support/admin/${encodeURIComponent(id)}/status`,
+    { method: "PATCH", body: JSON.stringify({ status }) },
+  );
 }

@@ -1,0 +1,68 @@
+.customer-support-page { width: min(1120px, calc(100% - 40px)); min-height: calc(100svh - 76px); margin: 0 auto; padding: 38px 0 64px; color: #20342c; }
+.customer-support-back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 20px; color: #64776c; font-size: 12px; }
+.customer-support-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+.customer-support-eyebrow { color: #0b8f68; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+.customer-support-heading h1 { margin: 7px 0 5px; color: #1c382d; font-size: clamp(26px, 5vw, 36px); letter-spacing: -1px; }
+.customer-support-heading p { margin: 0; color: #86928c; font-size: 12px; line-height: 1.6; }
+.customer-support-new-button, .customer-support-submit { min-height: 39px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid #0e7c5a; border-radius: 8px; background: #0e7c5a; color: #fff; cursor: pointer; font-size: 11px; font-weight: 700; }
+.customer-support-new-button:hover, .customer-support-submit:hover { background: #0f5c45; }
+.customer-support-new-button:disabled, .customer-support-submit:disabled { opacity: .6; cursor: wait; }
+.customer-support-layout { display: grid; grid-template-columns: minmax(255px, .75fr) minmax(0, 1.6fr); align-items: start; gap: 14px; }
+.customer-support-list, .customer-support-thread { min-width: 0; overflow: hidden; border: 1px solid #e8efeb; border-radius: 13px; background: #fff; box-shadow: 0 4px 16px rgb(24 51 42 / 3%); }
+.customer-support-list-heading { min-height: 51px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; border-bottom: 1px solid #edf2ee; }
+.customer-support-list-heading h2 { margin: 0; color: #30483d; font-size: 12px; }
+.customer-support-list-heading > span { min-width: 22px; padding: 4px 6px; border-radius: 14px; background: #eaf7f0; color: #16835d; font-size: 9px; font-weight: 750; text-align: center; }
+.customer-support-list-items { display: grid; max-height: 650px; overflow-y: auto; }
+.customer-support-list-item { display: grid; gap: 9px; padding: 14px; border: 0; border-bottom: 1px solid #eff3f0; background: #fff; color: inherit; cursor: pointer; text-align: left; }
+.customer-support-list-item:hover, .customer-support-list-item.is-selected { background: #f4faf6; }
+.customer-support-list-item.is-selected { box-shadow: inset 3px 0 #0e8a63; }
+.customer-support-list-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.customer-support-list-item-top > strong { color: #30483d; font-size: 11px; line-height: 1.5; }
+.customer-support-status { display: inline-flex; flex: 0 0 auto; align-items: center; padding: 5px 8px; border-radius: 14px; background: #f0f4f1; color: #748179; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.customer-support-status.status-new { background: #fff5e3; color: #a8751d; }
+.customer-support-status.status-in-progress { background: #eaf3ff; color: #356ca4; }
+.customer-support-status.status-resolved { background: #eaf7f0; color: #16835d; }
+.customer-support-preview { overflow: hidden; color: #7e8d84; font-size: 10px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.customer-support-list-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #98a49d; font-size: 9px; }
+.customer-support-list-meta time { white-space: nowrap; }
+.customer-support-thread { min-height: 430px; padding: 20px; }
+.customer-support-thread-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 17px; border-bottom: 1px solid #edf2ee; }
+.customer-support-thread-header h2 { margin: 5px 0; color: #30483d; font-size: 17px; }
+.customer-support-thread-header p { margin: 0; color: #8b9991; font-size: 10px; }
+.customer-support-messages { display: grid; gap: 12px; max-height: 520px; overflow-y: auto; padding: 18px 0; }
+.customer-support-message { max-width: min(88%, 620px); padding: 12px 14px; border: 1px solid #e9efeb; border-radius: 11px; background: #f8faf9; }
+.customer-support-message.is-user { justify-self: end; border-color: #d7eee2; background: #eff9f3; }
+.customer-support-message-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 7px; }
+.customer-support-message-meta strong { color: #426351; font-size: 10px; }
+.customer-support-message-meta time { color: #93a097; font-size: 9px; }
+.customer-support-message p { margin: 0; color: #465a4e; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+.customer-support-form { display: grid; gap: 10px; max-width: 560px; margin: 4px auto; }
+.customer-support-form-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #e8f7ef; color: #0b8f68; }
+.customer-support-form h2 { margin: 2px 0 -7px; color: #30483d; font-size: 19px; }
+.customer-support-form > p { margin: 0 0 3px; color: #829087; font-size: 11px; line-height: 1.55; }
+.customer-support-form label, .customer-support-reply-form label { color: #52685b; font-size: 10px; font-weight: 750; }
+.customer-support-form input, .customer-support-form textarea, .customer-support-reply-form textarea { width: 100%; min-height: 40px; padding: 10px 11px; border: 1px solid #e2ebe5; border-radius: 8px; outline-color: #83cbaa; background: #fff; color: #30483d; font: inherit; font-size: 11px; }
+.customer-support-form textarea, .customer-support-reply-form textarea { min-height: 110px; resize: vertical; line-height: 1.55; }
+.customer-support-form input::placeholder, .customer-support-form textarea::placeholder, .customer-support-reply-form textarea::placeholder { color: #a0aaa4; }
+.customer-support-character-count { justify-self: end; margin-top: -7px; color: #98a49d; font-size: 9px; }
+.customer-support-submit { justify-self: start; }
+.customer-support-reply-form { display: grid; gap: 8px; padding-top: 15px; border-top: 1px solid #edf2ee; }
+.customer-support-reply-form textarea { min-height: 74px; }
+.customer-support-reply-form > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.customer-support-reply-form > div > span { color: #98a49d; font-size: 9px; }
+.customer-support-error, .customer-support-form-message { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; font-size: 10px; line-height: 1.5; }
+.customer-support-error, .customer-support-form-message.is-error { background: #fff1ef; color: #ac4a43; }
+.customer-support-form-message.is-success { background: #eaf7f0; color: #16835d; }
+.customer-support-empty { margin: 0; padding: 25px 14px; color: #87958d; font-size: 10px; line-height: 1.6; text-align: center; }
+@media (max-width: 760px) {
+  .customer-support-layout { grid-template-columns: 1fr; }
+  .customer-support-list-items { max-height: 280px; }
+}
+@media (max-width: 520px) {
+  .customer-support-page { width: calc(100% - 28px); padding-top: 27px; }
+  .customer-support-heading { align-items: flex-start; flex-direction: column; }
+  .customer-support-new-button { align-self: stretch; }
+  .customer-support-thread { padding: 15px; }
+  .customer-support-thread-header { flex-direction: column; }
+  .customer-support-message { max-width: 95%; }
+}

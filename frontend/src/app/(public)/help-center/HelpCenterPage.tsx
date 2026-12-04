@@ -1,29 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import {
-  CheckCircle2,
   CircleHelp,
   Headset,
   Mail,
   MessageSquareText,
   Phone,
   Search,
-  Send,
 } from "lucide-react";
-import { sendSupportMessage } from "@/lib/api";
+import AuthModal, { type AuthModalType } from "@/components/auth/AuthModal";
+import { useAuth } from "@/components/auth/AuthProvider";
+import type { AuthUser } from "@/lib/auth";
 import FaqSection from "./FaqSection";
-
-const inputClassName =
-  "mt-2 w-full rounded-xl border border-[var(--color-border)] bg-white px-4 py-3 text-sm text-[var(--color-ink)] outline-none transition placeholder:text-[var(--color-muted)] focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary)]/10";
 
 export default function HelpCenterPage() {
   const [query, setQuery] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formStatus, setFormStatus] = useState<{
-    kind: "success" | "error";
-    message: string;
-  } | null>(null);
+  const [authModal, setAuthModal] = useState<AuthModalType | null>(null);
+  const { user, setUser } = useAuth();
 
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,34 +29,9 @@ export default function HelpCenterPage() {
     });
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFormStatus(null);
-    setIsSubmitting(true);
-
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-
-    try {
-      const { message } = await sendSupportMessage({
-        fullName: String(formData.get("fullName") ?? "").trim(),
-        email: String(formData.get("email") ?? "").trim(),
-        subject: String(formData.get("subject") ?? "").trim(),
-        message: String(formData.get("message") ?? "").trim(),
-      });
-      form.reset();
-      setFormStatus({ kind: "success", message });
-    } catch (error) {
-      setFormStatus({
-        kind: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Your message could not be sent. Please try again.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+  function handleAuthSuccess(authenticatedUser: AuthUser) {
+    setUser(authenticatedUser);
+    setAuthModal(null);
   }
 
   return (
@@ -193,83 +163,42 @@ export default function HelpCenterPage() {
               </div>
             </div>
 
-            <form
-              className="grid gap-4 p-6 sm:p-7"
-              onSubmit={handleSubmit}
-            >
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="text-sm font-semibold text-[var(--color-ink)]">
-                  Full Name
-                  <input
-                    autoComplete="name"
-                    className={inputClassName}
-                    maxLength={100}
-                    name="fullName"
-                    placeholder="Your name"
-                    required
-                  />
-                </label>
-                <label className="text-sm font-semibold text-[var(--color-ink)]">
-                  Email Address
-                  <input
-                    autoComplete="email"
-                    className={inputClassName}
-                    maxLength={254}
-                    name="email"
-                    placeholder="you@example.com"
-                    required
-                    type="email"
-                  />
-                </label>
-              </div>
-              <label className="text-sm font-semibold text-[var(--color-ink)]">
-                Subject
-                <input
-                  className={inputClassName}
-                  maxLength={160}
-                  name="subject"
-                  placeholder="What do you need help with?"
-                  required
-                />
-              </label>
-              <label className="text-sm font-semibold text-[var(--color-ink)]">
-                Message
-                <textarea
-                  className={`${inputClassName} min-h-28 resize-y`}
-                  maxLength={3000}
-                  name="message"
-                  placeholder="Share a few details so we can help."
-                  required
-                  rows={4}
-                />
-              </label>
-              {formStatus && (
-                <p
-                  className={`flex items-start gap-2 rounded-xl px-4 py-3 text-sm ${
-                    formStatus.kind === "success"
-                      ? "bg-[var(--color-surface)] text-[var(--color-primary-dark)]"
-                      : "bg-red-50 text-red-700"
-                  }`}
-                  role={formStatus.kind === "error" ? "alert" : "status"}
+            <div className="grid content-center gap-4 p-6 sm:p-7">
+              <p className="text-sm leading-6 text-[var(--color-muted)]">
+                {user?.role === "user"
+                  ? "Send a message, follow your conversation, and see replies from the ServiceHub team in your account."
+                  : "Sign in to your customer account to contact support and follow replies in your dashboard."}
+              </p>
+              {user?.role === "user" ? (
+                <Link
+                  className="inline-flex min-h-11 w-fit items-center justify-center rounded-xl bg-[var(--color-primary)] px-5 text-sm font-bold text-white transition hover:bg-[var(--color-primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                  href="/user/support"
                 >
-                  {formStatus.kind === "success" && (
-                    <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0" size={17} />
-                  )}
-                  {formStatus.message}
+                  Open Support Center
+                </Link>
+              ) : user?.role === "admin" ? (
+                <p className="text-sm font-semibold text-[var(--color-primary-dark)]">
+                  Customer accounts can contact support from the Support Center.
                 </p>
+              ) : (
+                <button
+                  className="inline-flex min-h-11 w-fit items-center justify-center rounded-xl bg-[var(--color-primary)] px-5 text-sm font-bold text-white transition hover:bg-[var(--color-primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                  onClick={() => setAuthModal("login")}
+                  type="button"
+                >
+                  Sign in to contact support
+                </button>
               )}
-              <button
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 text-sm font-bold text-white transition hover:bg-[var(--color-primary-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={isSubmitting}
-                type="submit"
-              >
-                <Send aria-hidden="true" size={16} />
-                {isSubmitting ? "Sending..." : "Send Message"}
-              </button>
-            </form>
+            </div>
           </div>
         </section>
       </div>
+      <AuthModal
+        onClose={() => setAuthModal(null)}
+        onSwitch={setAuthModal}
+        onSuccess={handleAuthSuccess}
+        type={authModal}
+      />
     </div>
   );
 }
