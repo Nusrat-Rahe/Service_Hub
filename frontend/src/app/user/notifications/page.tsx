@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell, CalendarDays } from "lucide-react";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import { apiRequest } from "@/lib/api";
 import "../bookings/booking-pages.css";
 
@@ -13,7 +14,7 @@ type CustomerNotification = {
   createdAt: string;
 };
 
-export default function UserNotificationsPage() {
+function UserNotificationsPage() {
   const [notifications, setNotifications] = useState<CustomerNotification[]>([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -35,3 +36,5 @@ export default function UserNotificationsPage() {
     </main>
   );
 }
+
+export default withUserAuth(UserNotificationsPage);

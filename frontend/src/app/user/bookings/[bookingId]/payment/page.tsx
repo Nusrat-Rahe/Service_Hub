@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Banknote, CreditCard } from "lucide-react";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import {
   createBookingPayment,
   getMyBooking,
@@ -25,13 +26,15 @@ const methods: Array<{
   { id: "cod", title: "Cash on Delivery", note: "Payment remains pending until received.", icon: Banknote },
 ];
 
-export default function BookingPaymentPage() {
+function BookingPaymentPage() {
   return (
     <Suspense fallback={<main className="customer-bookings-page"><div className="customer-bookings-empty">Loading payment options…</div></main>}>
       <BookingPaymentContent />
     </Suspense>
   );
 }
+
+export default withUserAuth(BookingPaymentPage);
 
 function BookingPaymentContent() {
   const { bookingId } = useParams<{ bookingId: string }>();

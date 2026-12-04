@@ -30,6 +30,7 @@ import type { LucideIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import { logoutUser } from "@/lib/auth";
 import { getMyBookings, getServices, type BookingRecord, type ServiceRecord } from "@/lib/api";
 import "./dashboard.css";
@@ -321,7 +322,7 @@ function SectionHeading({
   );
 }
 
-export default function UserDashboardPage() {
+function UserDashboardPage() {
   const router = useRouter();
   const { user, setUser } = useAuth();
   const [search, setSearch] = useState("");
@@ -478,3 +479,5 @@ export default function UserDashboardPage() {
     </div>
   );
 }
+
+export default withUserAuth(UserDashboardPage);

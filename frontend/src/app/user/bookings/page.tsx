@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { BadgeCheck, CalendarDays, ChevronRight, ClipboardList, Star, X } from "lucide-react";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import { createReview, getMyBookings, getMyReviews, type BookingRecord } from "@/lib/api";
 import { formatMoney } from "@/lib/money";
 import "./booking-pages.css";
@@ -12,7 +13,7 @@ function statusClass(status: string) {
   return status.toLowerCase();
 }
 
-export default function UserBookingsPage() {
+function UserBookingsPage() {
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [reviewedBookingIds, setReviewedBookingIds] = useState<Set<string>>(() => new Set());
   const [selectedBooking, setSelectedBooking] = useState<BookingRecord | null>(null);
@@ -171,3 +172,5 @@ export default function UserBookingsPage() {
     </main>
   );
 }
+
+export default withUserAuth(UserBookingsPage);

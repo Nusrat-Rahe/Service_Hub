@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import { CustomerReviewCard } from "@/components/reviews/ReviewCard";
 import { getMyReviews, type ReviewRecord } from "@/lib/api";
 import styles from "@/components/reviews/reviews.module.css";
 
-export default function MyReviewsPage() {
+function MyReviewsPage() {
   const [reviews, setReviews] = useState<ReviewRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,3 +66,5 @@ export default function MyReviewsPage() {
     </main>
   );
 }
+
+export default withUserAuth(MyReviewsPage);

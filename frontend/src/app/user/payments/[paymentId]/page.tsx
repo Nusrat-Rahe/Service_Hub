@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, House, Printer, ReceiptText } from "lucide-react";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import { getMyPayment, type PaymentBookingDetails, type PaymentMethod, type PaymentRecord } from "@/lib/api";
 import { formatMoney } from "@/lib/money";
 import "./../../bookings/booking-pages.css";
@@ -15,13 +16,15 @@ function methodLabel(method?: PaymentMethod) {
   return "Legacy payment";
 }
 
-export default function PaymentReceiptPage() {
+function PaymentReceiptPage() {
   return (
     <Suspense fallback={<main className="customer-bookings-page"><div className="customer-bookings-empty">Loading receipt…</div></main>}>
       <PaymentReceiptContent />
     </Suspense>
   );
 }
+
+export default withUserAuth(PaymentReceiptPage);
 
 function PaymentReceiptContent() {
   const { paymentId } = useParams<{ paymentId: string }>();

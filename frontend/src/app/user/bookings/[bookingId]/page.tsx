@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, MapPin } from "lucide-react";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import { cancelMyBooking, createReview, getMyBooking, getMyBookingPayment, type BookingRecord } from "@/lib/api";
 import { formatMoney } from "@/lib/money";
 import "./../booking-pages.css";
@@ -16,7 +17,7 @@ function paymentMethodLabel(method?: BookingRecord["paymentMethod"]) {
   return "Not selected";
 }
 
-export default function UserBookingPage() {
+function UserBookingPage() {
   return <Suspense fallback={<main className="customer-bookings-page"><div className="customer-bookings-empty">Loading booking details…</div></main>}><UserBookingContent /></Suspense>;
 }
 
@@ -106,3 +107,5 @@ function UserBookingContent() {
     </main>
   );
 }
+
+export default withUserAuth(UserBookingPage);

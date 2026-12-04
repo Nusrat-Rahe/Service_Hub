@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, CreditCard, ReceiptText } from "lucide-react";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import { getMyPayments, type PaymentMethod, type PaymentRecord, type PaymentStatus } from "@/lib/api";
 import { formatMoney } from "@/lib/money";
 import "./../bookings/booking-pages.css";
@@ -14,7 +15,7 @@ function methodLabel(method?: PaymentMethod) {
   return "Legacy payment";
 }
 
-export default function PaymentHistoryPage() {
+function PaymentHistoryPage() {
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [status, setStatus] = useState("");
   const [method, setMethod] = useState("");
@@ -84,3 +85,5 @@ export default function PaymentHistoryPage() {
     </main>
   );
 }
+
+export default withUserAuth(PaymentHistoryPage);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, LifeBuoy, Plus, Send } from "lucide-react";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import {
   createSupportConversation,
   getMySupportConversation,
@@ -26,7 +27,7 @@ function statusClass(status: SupportConversationStatus) {
   return status.toLowerCase().replace(/\s+/g, "-");
 }
 
-export default function UserSupportPage() {
+function UserSupportPage() {
   const [conversations, setConversations] = useState<SupportConversationSummary[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [conversation, setConversation] = useState<SupportConversation | null>(null);
@@ -280,3 +281,5 @@ export default function UserSupportPage() {
     </main>
   );
 }
+
+export default withUserAuth(UserSupportPage);

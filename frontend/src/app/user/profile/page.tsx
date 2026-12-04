@@ -3,10 +3,11 @@
 import { useState } from "react";
 import type { FormEvent as FormEventType } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { withUserAuth } from "@/components/auth/withUserAuth";
 import { updateMyProfile } from "@/lib/api";
 import "../bookings/booking-pages.css";
 
-export default function UserProfilePage() {
+function UserProfilePage() {
   const { user, setUser } = useAuth();
   const [fullName, setFullName] = useState(user?.fullName ?? "");
   const [error, setError] = useState("");
@@ -45,3 +46,5 @@ export default function UserProfilePage() {
     </main>
   );
 }
+
+export default withUserAuth(UserProfilePage);
