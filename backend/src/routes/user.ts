@@ -308,7 +308,6 @@ router.post("/bookings", async (req, res, next) => {
         throw new SlotReservationConflict("This time slot is no longer available. Choose another time.");
       }
 
-      const isPaid = paymentMethod !== "cod";
       const [booking] = await Booking.create([{
         bookingId: bookingCode,
         customerId: customer.id,
@@ -330,8 +329,8 @@ router.post("/bookings", async (req, res, next) => {
         notes: typeof notes === "string" ? notes.trim() : "",
         price: subcategory.price ?? service.price,
         paymentMethod,
-        paymentStatus: isPaid ? "Paid" : "Pending",
-        status: isPaid ? "Confirmed" : "Pending",
+        paymentStatus: paymentMethod === "cod" ? "Pending" : "Paid",
+        status: "Pending",
         reservationExpiresAt: null,
       }], { session });
       createdRecords.booking = booking;
@@ -347,7 +346,7 @@ router.post("/bookings", async (req, res, next) => {
         paymentMethod,
         date: new Date(),
         amount: booking.price,
-        status: isPaid ? "Paid" : "Pending",
+        status: paymentMethod === "cod" ? "Pending" : "Paid",
       }], { session });
       createdRecords.payment = payment;
 
@@ -473,7 +472,6 @@ router.post("/bookings/:id/payment", async (req, res, next) => {
         throw new PaymentConflict("This booking is unavailable for payment.");
       }
 
-      const isPaid = paymentMethod !== "cod";
       payment = new Payment({
         transactionId: `SH-PAY-${randomUUID().replaceAll("-", "").toUpperCase()}`,
         bookingId: booking._id,
@@ -485,7 +483,7 @@ router.post("/bookings/:id/payment", async (req, res, next) => {
         paymentMethod,
         date: new Date(),
         amount: booking.price,
-        status: isPaid ? "Paid" : "Pending",
+        status: paymentMethod === "cod" ? "Pending" : "Paid",
       });
       await payment.save({ session });
 
@@ -502,9 +500,8 @@ router.post("/bookings/:id/payment", async (req, res, next) => {
         { _id: booking._id, customerId: req.authUserId, paymentStatus: "Pending" },
         {
           $set: {
-            paymentStatus: isPaid ? "Paid" : "Pending",
+            paymentStatus: paymentMethod === "cod" ? "Pending" : "Paid",
             paymentMethod,
-            ...(isPaid && booking.status === "Pending" ? { status: "Confirmed" } : {}),
             reservationExpiresAt: null,
           },
         },

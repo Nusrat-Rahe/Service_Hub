@@ -14,6 +14,7 @@ export default function SiteHeader() {
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
   const [authModal, setAuthModal] = useState<AuthModalType | null>(null);
   const { user, setUser, isLoadingUser } = useAuth();
+  const customerUser = user?.role === "user" ? user : null;
 
   useEffect(() => {
     function handleOutsidePointer(event: PointerEvent) {
@@ -59,7 +60,7 @@ export default function SiteHeader() {
   return (
     <>
       <header className="site-header">
-        <div className={`container header-inner${user?.role === "user" ? " has-customer-nav" : ""}`}>
+        <div className={`container header-inner${customerUser ? " has-customer-nav" : ""}`}>
           <Link className="brand" href="/" aria-label="ServiceHub home">
             <span className="brand-mark" aria-hidden="true">
               <House size={21} strokeWidth={2.2} />
@@ -69,24 +70,24 @@ export default function SiteHeader() {
             </span>
           </Link>
 
-          <nav className={`nav-links${user?.role === "user" ? " customer-nav-links" : ""}`} aria-label="Main navigation">
+          <nav className={`nav-links${customerUser ? " customer-nav-links" : ""}`} aria-label="Main navigation">
             <Link href="/">Home</Link>
             <Link href="/services">Services</Link>
-            {user?.role === "user" && <Link href="/user/bookings">My Bookings</Link>}
+            {customerUser && <Link href="/user/bookings">My Bookings</Link>}
             <Link href="/#contact">Contact</Link>
           </nav>
 
           <div className="nav-actions">
             {!isLoadingUser &&
-              (user ? (
+              (customerUser ? (
                 <details className="account-menu" ref={accountMenuRef}>
                   <summary
-                    aria-label={`Open account menu for ${user.fullName}`}
+                    aria-label={`Open account menu for ${customerUser.fullName}`}
                     className="account-avatar"
-                    title={user.fullName}
+                    title={customerUser.fullName}
                   >
                     <span aria-hidden="true">
-                      {user.fullName.trim().charAt(0).toUpperCase()}
+                      {customerUser.fullName.trim().charAt(0).toUpperCase()}
                     </span>
                   </summary>
                   <div className="account-menu-popover">
@@ -95,10 +96,10 @@ export default function SiteHeader() {
                         className="account-avatar account-avatar-large"
                         aria-hidden="true"
                       >
-                        {user.fullName.trim().charAt(0).toUpperCase()}
+                        {customerUser.fullName.trim().charAt(0).toUpperCase()}
                       </span>
-                      <strong title={user.fullName}>{user.fullName}</strong>
-                      <span>{user.email}</span>
+                      <strong title={customerUser.fullName}>{customerUser.fullName}</strong>
+                      <span>{customerUser.email}</span>
                     </div>
                     <nav
                       aria-label="Account navigation"
@@ -173,7 +174,7 @@ export default function SiteHeader() {
                 >
                   Services
                 </Link>
-                {user?.role === "user" && (
+                {customerUser && (
                   <Link
                     href="/user/bookings"
                     onClick={() => mobileMenuRef.current?.removeAttribute("open")}
@@ -190,7 +191,7 @@ export default function SiteHeader() {
               </nav>
 
               {!isLoadingUser &&
-                (user ? (
+                (customerUser ? (
                   <div className="mobile-menu-account">
                     <Link
                       href="/user/dashboard"

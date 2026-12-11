@@ -11,10 +11,10 @@ export function withUserAuth(Page: ComponentType) {
     const { user, isLoadingUser } = useAuth();
 
     useEffect(() => {
-      if (!isLoadingUser && !user) router.replace("/");
+      if (!isLoadingUser && user?.role !== "user") router.replace("/");
     }, [isLoadingUser, router, user]);
 
-    if (isLoadingUser || !user) {
+    if (isLoadingUser || user?.role !== "user") {
       return (
         <main className="dashboard-session-check" aria-live="polite">
           <span className="dashboard-session-spinner" aria-hidden="true" />

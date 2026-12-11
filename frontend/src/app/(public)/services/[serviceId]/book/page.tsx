@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import {
   ArrowLeft,
@@ -33,16 +33,31 @@ import {
   type CategoryRecord,
   type ServiceSlot,
 } from "@/lib/api";
-import { logoutUser } from "@/lib/auth";
 import { formatDhakaDate, getDhakaDateKey } from "@/lib/dhaka-date";
 import { formatMoney } from "@/lib/money";
 import "./booking-wizard.css";
 
 const paymentMethods = [
   { id: "cod", title: "Cash on Delivery", note: "Payment status stays pending until received.", Icon: Banknote },
-  { id: "bkash", title: "bKash", note: "Academic project simulation; no real transaction.", Icon: Banknote },
-  { id: "card", title: "Card Payment", note: "Academic project simulation; no real transaction.", Icon: CreditCard },
+  { id: "bkash", title: "bKash", note: "Payment status stays pending until received.", Icon: Banknote },
+  { id: "card", title: "Card Payment", note: "Payment status stays pending until received.", Icon: CreditCard },
 ] as const;
+
+function formatCardNumber(value: string) {
+  return value
+    .replace(/\D/g, "")
+    .slice(0, 16)
+    .replace(/(\d{4})(?=\d)/g, "$1 ");
+}
+
+function isValidBangladeshMobileNumber(value: string) {
+  return /^01[3-9]\d{8}$/.test(value);
+}
+
+function isValidCardNumber(value: string) {
+  const digits = value.replace(/\s/g, "");
+  return /^\d{16}$/.test(digits);
+}
 
 function monthDays(month: string) {
   const [year, monthNumber] = month.split("-").map(Number);
@@ -92,6 +107,7 @@ function BookingRequestContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user, setUser, isLoadingUser } = useAuth();
+  const isCustomer = user?.role === "user";
   const [service, setService] = useState<ServiceRecord | null>(null);
   const [category, setCategory] = useState<CategoryRecord | null>(null);
   const [slots, setSlots] = useState<ServiceSlot[]>([]);
@@ -103,6 +119,9 @@ function BookingRequestContent() {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const [bkashMobileNumber, setBkashMobileNumber] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [paymentValidationError, setPaymentValidationError] = useState("");
   const [step, setStep] = useState(1);
   const [method, setMethod] = useState<(typeof paymentMethods)[number]["id"]>("cod");
   const [error, setError] = useState("");
@@ -110,6 +129,7 @@ function BookingRequestContent() {
   const [isLoadingSlots, setIsLoadingSlots] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authModal, setAuthModal] = useState<AuthModalType | null>(null);
+  const submissionInProgress = useRef(false);
   const today = getDhakaDateKey();
   const selectedSlot = slots.find((slot) => slot._id === slotId) ?? null;
   const availableDates = useMemo(
@@ -148,8 +168,8 @@ function BookingRequestContent() {
       .then(({ service: record }) => {
         if (!active) return;
         setService(record);
-        setFullName(user?.fullName ?? "");
-        setEmail(user?.email ?? "");
+        setFullName(user?.role === "user" ? user.fullName : "");
+        setEmail(user?.role === "user" ? user.email : "");
       })
       .catch((requestError: unknown) => {
         if (active) setError(requestError instanceof Error ? requestError.message : "Could not load this service.");
@@ -201,7 +221,7 @@ function BookingRequestContent() {
 
   function submitDetails(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!user) {
+    if (!isCustomer) {
       setAuthModal("login");
       return;
     }
@@ -210,9 +230,22 @@ function BookingRequestContent() {
   }
 
   async function confirmBooking() {
-    if (!user || !service || !category || !selectedType || !selectedSlot) return;
+    if (!isCustomer || !service || !category || !selectedType || !selectedSlot) return;
     setError("");
+    setPaymentValidationError("");
+    if (method === "bkash" && !isValidBangladeshMobileNumber(bkashMobileNumber)) {
+      setPaymentValidationError("Enter a valid 11-digit Bangladesh mobile number beginning with 013-019.");
+      return;
+    }
+    if (method === "card" && !isValidCardNumber(cardNumber)) {
+      setPaymentValidationError("Enter a valid 16-digit card number. Spaces are allowed.");
+      return;
+    }
+    if (submissionInProgress.current) return;
+    submissionInProgress.current = true;
     setIsSubmitting(true);
+    setBkashMobileNumber("");
+    setCardNumber("");
     try {
       const appointment = new Date(`${selectedSlot.date}T${selectedSlot.startTime}:00+06:00`);
       const { payment } = await createBooking({
@@ -236,19 +269,16 @@ function BookingRequestContent() {
       setDate(selectedSlot.date);
       setSlotId(selectedSlot._id);
     } finally {
+      submissionInProgress.current = false;
       setIsSubmitting(false);
     }
   }
 
-  async function handleAuthSuccess(authenticatedUser: AuthUser) {
+  function handleAuthSuccess(authenticatedUser: AuthUser) {
     setAuthModal(null);
     if (authenticatedUser.role !== "user") {
-      try {
-        await logoutUser();
-      } catch (logoutError) {
-        console.error("Could not sign out the administrator from the customer booking form.", logoutError);
-      }
-      setError("Please sign in with a customer account to request a service.");
+      setUser(authenticatedUser);
+      setError("Administrator accounts are view-only. Sign in with a customer account to request a service.");
       return;
     }
     setUser(authenticatedUser);
@@ -360,10 +390,10 @@ function BookingRequestContent() {
                     <div className="booking-schedule-fields">
                       <label><span><FileText size={16} />Special Instructions <small>(Optional)</small></span><textarea maxLength={1000} onChange={(event) => setNotes(event.target.value)} placeholder="e.g. Please bring necessary cleaning equipment…" rows={3} value={notes} /></label>
                     </div>
-                    {!isLoadingUser && !user && <div className="booking-login-prompt"><span>Sign in is required to confirm a booking.</span><button className="booking-inline-link" onClick={() => setAuthModal("login")} type="button">Sign in</button></div>}
+                    {!isLoadingUser && !isCustomer && <div className="booking-login-prompt"><span>A customer account is required to confirm a booking.</span><button className="booking-inline-link" onClick={() => setAuthModal("login")} type="button">Sign in</button></div>}
                     <div className="booking-stage-actions">
                       <span className="booking-secure-note"><ShieldCheck size={17} /> Secure booking</span>
-                      <button className="button" disabled={!canContinueSchedule || !user} onClick={() => { setError(""); setStep(2); }} type="button">Continue to Details <ArrowRight size={17} /></button>
+                      <button className="button" disabled={!canContinueSchedule || !isCustomer} onClick={() => { setError(""); setStep(2); }} type="button">Continue to Details <ArrowRight size={17} /></button>
                     </div>
                   </>
                 )}
@@ -396,7 +426,7 @@ function BookingRequestContent() {
                     </div>
                     <div className="booking-payment-options">
                       {paymentMethods.map(({ id, title, note, Icon }) => (
-                        <button aria-pressed={method === id} className={`booking-payment-option${method === id ? " is-selected" : ""}`} key={id} onClick={() => { setMethod(id); setError(""); }} type="button">
+                        <button aria-pressed={method === id} className={`booking-payment-option${method === id ? " is-selected" : ""}`} key={id} onClick={() => { setMethod(id); setError(""); setPaymentValidationError(""); setBkashMobileNumber(""); setCardNumber(""); }} type="button">
                           <span className="booking-payment-radio">{method === id ? <Check size={15} /> : null}</span>
                           <Icon aria-hidden="true" size={36} strokeWidth={1.8} />
                           <strong>{title}</strong>
@@ -404,9 +434,50 @@ function BookingRequestContent() {
                         </button>
                       ))}
                     </div>
+                    {method === "bkash" && (
+                      <div className="booking-contact-fields">
+                        <label>
+                          bKash Mobile Number
+                          <input
+                            aria-invalid={Boolean(paymentValidationError)}
+                            autoComplete="off"
+                            inputMode="numeric"
+                            maxLength={11}
+                            onChange={(event) => {
+                              setBkashMobileNumber(event.target.value.replace(/\D/g, "").slice(0, 11));
+                              setPaymentValidationError("");
+                            }}
+                            placeholder="Enter your bKash number"
+                            type="tel"
+                            value={bkashMobileNumber}
+                          />
+                        </label>
+                      </div>
+                    )}
+                    {method === "card" && (
+                      <div className="booking-contact-fields">
+                        <label>
+                          Card Number
+                          <input
+                            aria-invalid={Boolean(paymentValidationError)}
+                            autoComplete="off"
+                            inputMode="numeric"
+                            maxLength={19}
+                            onChange={(event) => {
+                              setCardNumber(formatCardNumber(event.target.value));
+                              setPaymentValidationError("");
+                            }}
+                            placeholder="Enter your card number"
+                            type="text"
+                            value={cardNumber}
+                          />
+                        </label>
+                      </div>
+                    )}
+                    {paymentValidationError && <p className="booking-wizard-error" role="alert">{paymentValidationError}</p>}
                     <div className="booking-stage-actions">
                       <button className="button button-outline" onClick={() => setStep(2)} type="button"><ArrowLeft size={17} /> Back</button>
-                      <button className="button" disabled={isSubmitting || !user} onClick={confirmBooking} type="button">{isSubmitting ? "Confirming…" : <><CalendarDays size={17} /> Confirm Booking <ArrowRight size={17} /></>}</button>
+                      <button className="button" disabled={isSubmitting || !isCustomer} onClick={confirmBooking} type="button">{isSubmitting ? "Confirming…" : <><CalendarDays size={17} /> Confirm Booking <ArrowRight size={17} /></>}</button>
                     </div>
                   </>
                 )}

@@ -34,6 +34,8 @@ const io = new Server(httpServer, {
 });
 configureSocketServer(io);
 
+const cloudflareDnsServers = ["1.1.1.1", "1.0.0.1"];
+
 async function queryAtlasDnsOverHttps(name: string, type: "SRV" | "TXT") {
   const endpoint = new URL("https://cloudflare-dns.com/dns-query");
   endpoint.searchParams.set("name", name);
@@ -86,7 +88,7 @@ async function configureAtlasDnsFallback(mongoUri: string) {
   );
 
   if (hasBadResponse) {
-    dns.setServers(["1.1.1.1", "1.0.0.1"]);
+    dns.setServers(cloudflareDnsServers);
     console.warn("System DNS returned an invalid Atlas response; retrying DNS via Cloudflare.");
     return mongoUri;
   }
@@ -140,7 +142,7 @@ async function configureAtlasDnsFallback(mongoUri: string) {
     options.set("tls", "true");
   }
 
-  console.warn("Atlas DNS timed out; using Cloudflare DNS-over-HTTPS records for this connection.");
+  console.info("Atlas DNS resolved using the Cloudflare DNS-over-HTTPS fallback.");
   return `mongodb://${credentials}${seedHosts.join(",")}${uriMatch[2] ?? ""}?${options.toString()}`;
 }
 
