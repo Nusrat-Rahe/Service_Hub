@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, House, LockKeyhole, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import PasswordField from "@/components/auth/PasswordField";
 import { loginUser, logoutUser } from "@/lib/auth";
 
 export default function AdminLoginPage() {
@@ -12,6 +13,7 @@ export default function AdminLoginPage() {
   const { setUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -50,7 +52,7 @@ export default function AdminLoginPage() {
           <label htmlFor="admin-login-email">Email address</label>
           <div className="admin-login-input"><Mail aria-hidden="true" size={17} /><input autoComplete="username" id="admin-login-email" onChange={(event) => setEmail(event.target.value)} placeholder="you@servicehub.com" required type="email" value={email} /></div>
           <label htmlFor="admin-login-password">Password</label>
-          <div className="admin-login-input"><LockKeyhole aria-hidden="true" size={17} /><input autoComplete="current-password" id="admin-login-password" onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required type="password" value={password} /></div>
+          <div className="admin-login-input"><LockKeyhole aria-hidden="true" size={17} /><PasswordField autoComplete="current-password" id="admin-login-password" onChange={(event) => setPassword(event.target.value)} onToggleVisibility={() => setShowPassword((visible) => !visible)} placeholder="Enter your password" required value={password} visible={showPassword} /></div>
           {error && <p className="admin-login-error" role="alert">{error}</p>}
           <button className="admin-button admin-login-submit" disabled={isSubmitting} type="submit">{isSubmitting ? "Signing in..." : "Sign in to dashboard"}</button>
         </form>
