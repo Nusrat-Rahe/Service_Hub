@@ -435,7 +435,7 @@ function UserDashboardPage() {
             <div>
               <span className="customer-notice-label">MY BOOKINGS</span>
               <h2 id="bookings-title">{activeBookings.length ? `${activeBookings.length} active booking${activeBookings.length === 1 ? "" : "s"}` : "Ready to book your next service?"}</h2>
-              <p>{nextBooking ? `${nextBooking.serviceName} · ${new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(nextBooking.date))} · ${nextBooking.status}` : "Your booking requests and history will appear here."}</p>
+              <p>{nextBooking ? `${nextBooking.serviceName} · ${new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(nextBooking.date))} · ${nextBooking.status} · ${nextBooking.assignmentStatus === "Assigned" ? "Staff assigned" : "Awaiting staff assignment"}` : "Your booking requests and history will appear here."}</p>
             </div>
             <Link className="customer-bookings-notice-action" href="/user/bookings">View my bookings <ChevronRight size={15} /></Link>
           </section>

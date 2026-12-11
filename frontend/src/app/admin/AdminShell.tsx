@@ -27,6 +27,7 @@ const primaryLinks = [
   { label: "Customers", href: "/admin/customers", icon: Users },
   { label: "Services", href: "/admin/services", icon: Sparkles },
   { label: "Bookings", href: "/admin/bookings", icon: CalendarDays },
+  { label: "Staff Management", href: "/admin/staff", icon: Users },
 ];
 const secondaryLinks = [
   { label: "Payments", href: "/admin/payments", icon: TakaSign },

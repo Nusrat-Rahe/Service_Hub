@@ -172,9 +172,15 @@ router.get("/notifications", async (req, res, next) => {
 router.get("/bookings", async (req, res, next) => {
   try {
     const bookings = await Booking.find({ customerId: req.authUserId })
+      .select("-assignedStaffId -assignedStaffCode -assignedStaffName -assignmentDurationMinutes -assignmentHistory")
       .sort({ createdAt: -1 })
       .lean();
-    res.json({ bookings });
+    res.json({
+      bookings: bookings.map((booking) => ({
+        ...booking,
+        assignmentStatus: booking.assignmentStatus ?? "Unassigned",
+      })),
+    });
   } catch (error) {
     next(error);
   }
@@ -393,12 +399,19 @@ router.get("/bookings/:id", async (req, res, next) => {
     const booking = await Booking.findOne({
       _id: req.params.id,
       customerId: req.authUserId,
-    }).lean();
+    })
+      .select("-assignedStaffId -assignedStaffCode -assignedStaffName -assignmentDurationMinutes -assignmentHistory")
+      .lean();
     if (!booking) {
       res.status(404).json({ message: "Booking not found." });
       return;
     }
-    res.json({ booking });
+    res.json({
+      booking: {
+        ...booking,
+        assignmentStatus: booking.assignmentStatus ?? "Unassigned",
+      },
+    });
   } catch (error) {
     next(error);
   }
@@ -639,7 +652,22 @@ router.patch("/bookings/:id/cancel", async (req, res, next) => {
       res.status(404).json({ message: "Booking not found." });
       return;
     }
-    res.json({ booking });
+    const customerBooking = await Booking.findOne({
+      _id: req.params.id,
+      customerId: req.authUserId,
+    })
+      .select("-assignedStaffId -assignedStaffCode -assignedStaffName -assignmentDurationMinutes -assignmentHistory")
+      .lean();
+    if (!customerBooking) {
+      res.status(404).json({ message: "Booking not found." });
+      return;
+    }
+    res.json({
+      booking: {
+        ...customerBooking,
+        assignmentStatus: customerBooking.assignmentStatus ?? "Unassigned",
+      },
+    });
   } catch (error) {
     if (error instanceof BookingCancellationConflict) {
       res.status(409).json({ message: error.message });

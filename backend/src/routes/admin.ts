@@ -14,9 +14,13 @@ import { Subcategory } from "../models/Subcategory";
 import { User } from "../models/User";
 import { requireAdmin } from "../middleware/requireAdmin";
 import { ensureServiceCategory } from "../seedCategories";
+import adminBookingAssignmentsRouter from "./adminBookingAssignments";
+import adminStaffRouter from "./adminStaff";
 
 const router = Router();
 router.use(requireAdmin);
+router.use("/staff", adminStaffRouter);
+router.use("/bookings", adminBookingAssignmentsRouter);
 
 const paymentMethods = ["bkash", "card", "cod", "bkash_demo", "card_demo"] as const;
 const paymentStatuses = ["Pending", "Paid", "Failed", "Refunded"] as const;

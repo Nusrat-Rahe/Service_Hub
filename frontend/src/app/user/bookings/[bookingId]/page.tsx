@@ -143,6 +143,7 @@ function UserBookingContent() {
         <div className="customer-booking-detail-grid">
           <div><span><CalendarDays size={16} /> Appointment</span><strong>{new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Dhaka" }).format(new Date(booking.date))}{booking.startTime && booking.endTime ? ` (${booking.startTime}-${booking.endTime} Bangladesh time)` : ""}</strong></div>
           {booking.categoryName && <div><span>Category and service type</span><strong>{booking.categoryName}{booking.subcategoryName ? ` / ${booking.subcategoryName}` : ""}</strong></div>}
+          <div><span>Staff assignment</span><strong>{booking.assignmentStatus === "Assigned" ? "Staff assigned" : "Awaiting staff assignment"}</strong></div>
           {booking.phone && <div><span>Contact phone</span><strong>{booking.phone}</strong></div>}
           <div><span><MapPin size={16} /> Service address</span><strong>{booking.address}</strong></div>
           <div><span>Service price</span><strong>{formatMoney(booking.price)}</strong></div>

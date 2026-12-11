@@ -49,6 +49,8 @@ export type AdminRecord = {
   rating?: number;
   paymentStatus?: string;
   paymentMethod?: PaymentMethod;
+  assignmentStatus?: "Unassigned" | "Assigned";
+  assignedStaffName?: string;
 };
 
 function isObject(value: unknown): value is ApiObject {
@@ -137,6 +139,8 @@ function mapRecord(section: string, record: ApiObject): AdminRecord {
     const address = stringValue(record, "address");
     const paymentStatus = stringValue(record, "paymentStatus", "Pending");
     const paymentMethod = stringValue(record, "paymentMethod");
+    const assignmentStatus = stringValue(record, "assignmentStatus", "Unassigned");
+    const assignedStaffName = stringValue(record, "assignedStaffName");
     const cancellationDetails = status === "Cancelled"
       ? `Cancellation reason: ${stringValue(record, "cancellationReason", "Not recorded")} · Cancelled: ${displayDateTime(record.cancelledAt)}`
       : "";
@@ -152,6 +156,8 @@ function mapRecord(section: string, record: ApiObject): AdminRecord {
       price: numberValue(record, "price"),
       status,
       detail: `Phone: ${phone || "—"} · ${address || "—"} · ${paymentMethod ? displayPaymentMethod(paymentMethod) ?? "Not selected" : "Not selected"} · ${paymentStatus}${cancellationDetails ? ` · ${cancellationDetails}` : ""}`,
+      assignmentStatus: assignmentStatus === "Assigned" ? "Assigned" : "Unassigned",
+      assignedStaffName,
     };
   }
   if (section === "payments") {
@@ -344,7 +350,114 @@ export type BookingRecord = {
   cancelledAt?: string | null;
   paymentMethod?: PaymentMethod;
   paymentStatus: "Pending" | "Paid" | "Failed" | "Refunded";
+  assignmentStatus?: "Unassigned" | "Assigned";
 };
+
+export type AdminStaffCategory = {
+  _id: string;
+  name: string;
+  status: "Active" | "Inactive";
+};
+
+export type AdminStaffRecord = {
+  _id: string;
+  staffId: string;
+  fullName: string;
+  phone: string;
+  address: string;
+  categoryId: string | { _id: string; name: string };
+  status: "Active" | "Inactive";
+  createdAt: string;
+};
+
+export type AdminBookingDetails = BookingRecord & {
+  customerName: string;
+  customerEmail: string;
+  categoryId?: string | null;
+  categoryName?: string;
+  address: string;
+  assignmentStatus: "Unassigned" | "Assigned";
+  assignedStaffId?: string | null;
+  assignedStaffCode?: string;
+  assignedStaffName?: string;
+  assignmentHistory: Array<{
+    action: "Assigned" | "Reassigned" | "Removed";
+    staffCode: string;
+    staffName: string;
+    changedAt: string;
+  }>;
+};
+
+export type AvailableAdminStaff = {
+  _id: string;
+  staffId: string;
+  fullName: string;
+  phone: string;
+};
+
+export async function getAdminStaff() {
+  return apiRequest<{ staff: AdminStaffRecord[] }>("/api/admin/staff");
+}
+
+export async function getAdminStaffCategories() {
+  return apiRequest<{ categories: AdminStaffCategory[] }>("/api/admin/staff/categories");
+}
+
+export function createAdminStaff(payload: {
+  fullName: string;
+  phone: string;
+  address: string;
+  categoryId: string;
+  status: "Active" | "Inactive";
+}) {
+  return apiRequest<{ staff: AdminStaffRecord }>("/api/admin/staff", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateAdminStaff(id: string, payload: Partial<{
+  fullName: string;
+  phone: string;
+  address: string;
+  categoryId: string;
+  status: "Active" | "Inactive";
+}>) {
+  return apiRequest<{ staff: AdminStaffRecord }>(`/api/admin/staff/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteAdminStaff(id: string) {
+  return apiRequest<{ message: string }>(`/api/admin/staff/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+export function getAdminBooking(id: string) {
+  return apiRequest<{ booking: AdminBookingDetails }>(`/api/admin/bookings/${encodeURIComponent(id)}`);
+}
+
+export function getAvailableAdminStaff(bookingId: string) {
+  return apiRequest<{ availableStaff: AvailableAdminStaff[]; message?: string }>(
+    `/api/admin/bookings/${encodeURIComponent(bookingId)}/available-staff`,
+  );
+}
+
+export function assignAdminBookingStaff(bookingId: string, staffId: string) {
+  return apiRequest<{ booking: AdminBookingDetails }>(
+    `/api/admin/bookings/${encodeURIComponent(bookingId)}/assignment`,
+    { method: "PATCH", body: JSON.stringify({ staffId }) },
+  );
+}
+
+export function removeAdminBookingStaff(bookingId: string) {
+  return apiRequest<{ booking: AdminBookingDetails }>(
+    `/api/admin/bookings/${encodeURIComponent(bookingId)}/assignment`,
+    { method: "DELETE" },
+  );
+}
 
 export type ReviewRecord = {
   _id: string;

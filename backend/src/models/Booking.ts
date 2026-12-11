@@ -1,5 +1,17 @@
 import mongoose, { Schema } from "mongoose";
 
+const assignmentHistorySchema = new Schema(
+  {
+    action: { type: String, enum: ["Assigned", "Reassigned", "Removed"], required: true },
+    staffId: { type: Schema.Types.ObjectId, ref: "Staff", default: null },
+    staffCode: { type: String, trim: true, maxlength: 20, default: "" },
+    staffName: { type: String, trim: true, maxlength: 100, default: "" },
+    changedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    changedAt: { type: Date, required: true, default: Date.now },
+  },
+  { _id: false },
+);
+
 const bookingSchema = new Schema(
   {
     bookingId: { type: String, required: true, unique: true, trim: true },
@@ -27,8 +39,16 @@ const bookingSchema = new Schema(
     price: { type: Number, required: true, min: 0 },
     status: { type: String, enum: ["Pending", "Confirmed", "In Progress", "Completed", "Cancelled"], default: "Pending" },
     paymentStatus: { type: String, enum: ["Pending", "Paid", "Failed", "Refunded"], default: "Pending" },
+    assignmentStatus: { type: String, enum: ["Unassigned", "Assigned"], default: "Unassigned", index: true },
+    assignedStaffId: { type: Schema.Types.ObjectId, ref: "Staff", default: null },
+    assignedStaffCode: { type: String, trim: true, maxlength: 20, default: "" },
+    assignedStaffName: { type: String, trim: true, maxlength: 100, default: "" },
+    assignmentDurationMinutes: { type: Number, min: 1, default: null },
+    assignmentHistory: { type: [assignmentHistorySchema], default: [] },
   },
   { timestamps: true },
 );
+
+bookingSchema.index({ assignedStaffId: 1, assignmentStatus: 1, status: 1, date: 1 });
 
 export const Booking = mongoose.model("Booking", bookingSchema);

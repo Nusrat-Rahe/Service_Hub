@@ -81,6 +81,9 @@ function UserBookingsPage() {
                     {booking.startTime && booking.endTime ? ` · ${booking.startTime}-${booking.endTime} Bangladesh time` : ""}
                   </p>
                   {booking.categoryName && <small>{booking.categoryName}{booking.subcategoryName ? ` / ${booking.subcategoryName}` : ""}</small>}
+                  <small className="customer-booking-assignment">
+                    {booking.assignmentStatus === "Assigned" ? "Staff assigned" : "Awaiting staff assignment"}
+                  </small>
                 </div>
               </div>
               <span className={`customer-booking-status status-${statusClass(booking.status)}`}>{booking.status}</span>
