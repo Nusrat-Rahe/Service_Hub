@@ -229,6 +229,7 @@
 .admin-status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 20px; background: #f0f4f1; color: #6e7c73; font-size: 8px; font-weight: 700; }
 .admin-status i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .status-confirmed, .status-completed, .status-active, .status-paid, .status-published, .status-sent { background: #eaf7f0; color: #16835d; }
+.status-in-progress { background: #e6f5f2; color: #0d8077; }
 .status-pending, .status-scheduled, .status-invited { background: #fff5e3; color: #b57d20; }
 .status-cancelled, .status-refunded { background: #fff0ef; color: #c45b57; }
 .status-inactive { background: #f1f3f2; color: #849088; }

@@ -27,7 +27,15 @@ export async function expireBookingReservations(now = new Date()) {
             paymentStatus: "Pending",
             reservationExpiresAt: { $type: "date", $lte: now },
           },
-          { $set: { status: "Cancelled", paymentStatus: "Failed", reservationExpiresAt: null } },
+          {
+            $set: {
+              status: "Cancelled",
+              paymentStatus: "Failed",
+              cancellationReason: "Reservation expired",
+              cancelledAt: now,
+              reservationExpiresAt: null,
+            },
+          },
           { returnDocument: "after", session },
         );
         if (!booking) continue;

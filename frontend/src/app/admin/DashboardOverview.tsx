@@ -46,7 +46,7 @@ export default function DashboardOverview() {
     bookings: item.bookings,
   })), [period, report]);
   const bookingStates = useMemo(() => {
-    const colors: Record<string, string> = { Completed: "#0b8f68", Confirmed: "#5bc49b", Pending: "#f0b858", Cancelled: "#e58a88" };
+    const colors: Record<string, string> = { Completed: "#0b8f68", Confirmed: "#5bc49b", "In Progress": "#0d9488", Pending: "#f0b858", Cancelled: "#e58a88" };
     const counts = overview?.bookingStatuses ?? {};
     const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
     return Object.entries(colors).map(([name, color]) => ({

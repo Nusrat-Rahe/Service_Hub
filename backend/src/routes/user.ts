@@ -15,6 +15,7 @@ import { Subcategory } from "../models/Subcategory";
 import { User } from "../models/User";
 import { normalizeBangladeshPhone } from "../profileValidation";
 import { emitBookingNotification } from "../realtime";
+import { getBookingCancellationDecision } from "../bookingCancellation";
 
 const router = Router();
 router.use(requireAuth);
@@ -29,6 +30,13 @@ function isProfileBody(value: unknown): value is Record<string, unknown> {
 
 const paymentMethods = ["bkash", "card", "cod", "bkash_demo", "card_demo"] as const;
 const paymentStatuses = ["Pending", "Paid", "Failed", "Refunded"] as const;
+const cancellationReasons = [
+  "I no longer need this service.",
+  "I selected the wrong date or time.",
+  "I want to reschedule.",
+  "I found another service provider.",
+  "Other.",
+] as const;
 
 function getDhakaDateKey(date: Date): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -562,38 +570,78 @@ router.patch("/bookings/:id/cancel", async (req, res, next) => {
     res.status(400).json({ message: "Invalid booking ID." });
     return;
   }
+  const reason = isProfileBody(req.body) ? req.body.reason : undefined;
+  if (typeof reason !== "string" || !cancellationReasons.includes(reason as (typeof cancellationReasons)[number])) {
+    res.status(400).json({ message: "Choose a valid cancellation reason." });
+    return;
+  }
   const session = await mongoose.startSession();
   try {
     let booking: InstanceType<typeof Booking> | null = null;
     await session.withTransaction(async () => {
-      const existingPayment = await Payment.exists({ bookingId: req.params.id }).session(session);
-      if (existingPayment) {
-        throw new PaymentConflict("A booking with a payment record cannot be cancelled online. Please contact ServiceHub support.");
+      const currentBooking = await Booking.findOne({
+        _id: req.params.id,
+        customerId: req.authUserId,
+      }).session(session);
+      if (!currentBooking) {
+        return;
       }
+
+      const now = new Date();
+      const decision = getBookingCancellationDecision(currentBooking, now);
+      if (!decision.allowed) {
+        throw new BookingCancellationConflict(decision.message);
+      }
+
       booking = await Booking.findOneAndUpdate(
-        { _id: req.params.id, customerId: req.authUserId, status: "Pending", paymentStatus: "Pending" },
-        { status: "Cancelled", reservationExpiresAt: null },
+        {
+          _id: currentBooking._id,
+          customerId: req.authUserId,
+          status: currentBooking.status,
+        },
+        {
+          $set: {
+            status: "Cancelled",
+            cancellationReason: reason,
+            cancelledAt: now,
+            reservationExpiresAt: null,
+          },
+        },
         { returnDocument: "after", runValidators: true, session },
       );
-      if (!booking) return;
-      if (booking.slotId) {
+      if (!booking) {
+        throw new BookingCancellationConflict("The booking changed. Refresh the page and try again.");
+      }
+
+      if (currentBooking.slotId) {
+        const counter = currentBooking.reservationExpiresAt ? "reservedCount" : "bookedCount";
         const slotUpdate = await Slot.updateOne(
-          { _id: booking.slotId, reservedCount: { $gt: 0 } },
-          { $inc: { reservedCount: -1 } },
+          { _id: currentBooking.slotId, [counter]: { $gt: 0 } },
+          { $inc: { [counter]: -1 } },
           { session },
         );
         if (slotUpdate.matchedCount !== 1) {
-          throw new PaymentConflict("The reserved time slot could not be released. Please contact ServiceHub support.");
+          throw new BookingCancellationConflict("The booking time slot could not be released. Please contact support.");
         }
+      }
+
+      await Payment.updateMany(
+        { bookingId: currentBooking._id, status: "Pending" },
+        { $set: { status: "Failed" } },
+        { session },
+      );
+      if (booking.paymentStatus === "Pending") {
+        booking.paymentStatus = "Failed";
+        await booking.save({ session });
       }
     });
     if (!booking) {
-      res.status(409).json({ message: "Only pending bookings can be cancelled by customers." });
+      res.status(404).json({ message: "Booking not found." });
       return;
     }
     res.json({ booking });
   } catch (error) {
-    if (error instanceof PaymentConflict) {
+    if (error instanceof BookingCancellationConflict) {
       res.status(409).json({ message: error.message });
       return;
     }
@@ -602,6 +650,8 @@ router.patch("/bookings/:id/cancel", async (req, res, next) => {
     await session.endSession();
   }
 });
+
+class BookingCancellationConflict extends Error {}
 
 class PaymentConflict extends Error {}
 

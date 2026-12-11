@@ -10,7 +10,7 @@ import { formatMoney } from "@/lib/money";
 import "./booking-pages.css";
 
 function statusClass(status: string) {
-  return status.toLowerCase();
+  return status.toLowerCase().replace(/\s+/g, "-");
 }
 
 function UserBookingsPage() {

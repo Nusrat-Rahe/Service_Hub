@@ -450,7 +450,7 @@ router.get("/reports", async (req, res, next) => {
 router.patch("/bookings/:id/status", async (req, res, next) => {
   const { status } = req.body as Record<string, unknown>;
   if (!mongoose.isValidObjectId(req.params.id)) { res.status(400).json({ message: "Invalid booking ID." }); return; }
-  if (!["Pending", "Confirmed", "Completed", "Cancelled"].includes(String(status))) {
+  if (!["Pending", "Confirmed", "In Progress", "Completed", "Cancelled"].includes(String(status))) {
     res.status(400).json({ message: "Invalid booking status." });
     return;
   }
@@ -461,6 +461,8 @@ router.patch("/bookings/:id/status", async (req, res, next) => {
       booking = await Booking.findById(req.params.id).session(session);
       if (!booking) return;
       if (booking.status !== "Cancelled" && status === "Cancelled") {
+        booking.cancellationReason = "Cancelled by administrator";
+        booking.cancelledAt = new Date();
         if (booking.slotId) {
           const counter = booking.reservationExpiresAt ? "reservedCount" : "bookedCount";
           const slotUpdate = await Slot.updateOne(
@@ -473,18 +475,18 @@ router.patch("/bookings/:id/status", async (req, res, next) => {
           }
         }
         booking.reservationExpiresAt = null;
-        const failedPayments = await Payment.updateMany(
+        await Payment.updateMany(
           { bookingId: booking._id, status: "Pending" },
           { $set: { status: "Failed" } },
           { session },
         );
-        if (failedPayments.modifiedCount > 0 && booking.paymentStatus === "Pending") {
+        if (booking.paymentStatus === "Pending") {
           booking.paymentStatus = "Failed";
         }
       }
       if (
         booking.status === "Pending" &&
-        (status === "Confirmed" || status === "Completed") &&
+        (status === "Confirmed" || status === "In Progress" || status === "Completed") &&
         booking.slotId &&
         booking.reservationExpiresAt
       ) {

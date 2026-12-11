@@ -12,7 +12,7 @@ const faqs = [
   {
     question: "How can I cancel my booking?",
     answer:
-      "Open My Bookings and select the booking you want to cancel. Customers can cancel pending bookings that do not have a payment record. If a payment record exists, contact our support team for help.",
+      "Open My Bookings and select the booking you want to cancel. Pending bookings can be cancelled anytime. Confirmed bookings can be cancelled until 2 hours before the scheduled service; after that, contact our support team. In-progress and completed services cannot be cancelled.",
   },
   {
     question: "How can I contact a service provider?",

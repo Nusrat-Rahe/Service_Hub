@@ -137,6 +137,9 @@ function mapRecord(section: string, record: ApiObject): AdminRecord {
     const address = stringValue(record, "address");
     const paymentStatus = stringValue(record, "paymentStatus", "Pending");
     const paymentMethod = stringValue(record, "paymentMethod");
+    const cancellationDetails = status === "Cancelled"
+      ? `Cancellation reason: ${stringValue(record, "cancellationReason", "Not recorded")} · Cancelled: ${displayDateTime(record.cancelledAt)}`
+      : "";
     return {
       id: stringValue(record, "bookingId", recordId(record)),
       resourceId: recordId(record),
@@ -148,7 +151,7 @@ function mapRecord(section: string, record: ApiObject): AdminRecord {
       date: displayDateTime(record.date),
       price: numberValue(record, "price"),
       status,
-      detail: `Phone: ${phone || "—"} · ${address || "—"} · ${paymentMethod ? displayPaymentMethod(paymentMethod) ?? "Not selected" : "Not selected"} · ${paymentStatus}`,
+      detail: `Phone: ${phone || "—"} · ${address || "—"} · ${paymentMethod ? displayPaymentMethod(paymentMethod) ?? "Not selected" : "Not selected"} · ${paymentStatus}${cancellationDetails ? ` · ${cancellationDetails}` : ""}`,
     };
   }
   if (section === "payments") {
@@ -336,7 +339,9 @@ export type BookingRecord = {
   address: string;
   notes: string;
   price: number;
-  status: "Pending" | "Confirmed" | "Completed" | "Cancelled";
+  status: "Pending" | "Confirmed" | "In Progress" | "Completed" | "Cancelled";
+  cancellationReason?: string | null;
+  cancelledAt?: string | null;
   paymentMethod?: PaymentMethod;
   paymentStatus: "Pending" | "Paid" | "Failed" | "Refunded";
 };
@@ -537,10 +542,10 @@ export function createBooking(input: {
   });
 }
 
-export function cancelMyBooking(id: string) {
+export function cancelMyBooking(id: string, reason: string) {
   return apiRequest<{ booking: BookingRecord }>(
     `/api/user/bookings/${encodeURIComponent(id)}/cancel`,
-    { method: "PATCH" },
+    { method: "PATCH", body: JSON.stringify({ reason }) },
   );
 }
 
