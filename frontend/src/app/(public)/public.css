@@ -766,8 +766,17 @@
   text-align: left;
 }
 
+.why-choose-section {
+  background: #f8faf9;
+}
+
+.why-choose-section .home-feature-heading {
+  margin-bottom: 24px;
+  animation: why-choose-fade-in 600ms ease both;
+}
+
 .home-feature-eyebrow {
-  color: var(--color-primary);
+  color: #16834a;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -780,42 +789,79 @@
   line-height: 1.7;
 }
 
+.why-choose-section .home-feature-heading p {
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.why-choose-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: stretch;
+  gap: 26px;
+}
+
 .why-choose-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .why-choose-card {
-  min-height: 220px;
-  padding: 25px 22px;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  min-width: 0;
+  min-height: 158px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 20px;
+  border: 1px solid #e5eee8;
+  border-radius: 18px;
   background: #ffffff;
-  box-shadow: 0 5px 16px rgb(15 118 110 / 4%);
+  box-shadow: 0 8px 24px rgb(23 59 44 / 5%);
+  animation: why-choose-fade-in 550ms ease both;
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
+.why-choose-card:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.why-choose-card:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.why-choose-card:nth-child(4) {
+  animation-delay: 240ms;
+}
+
 .why-choose-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 15px 32px rgb(15 118 110 / 10%);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgb(23 59 44 / 10%);
 }
 
 .why-choose-icon {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: #ccfbf1;
-  color: #0d9488;
+  flex: 0 0 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #16834a;
+  transition: transform 180ms ease;
+}
+
+.why-choose-card:hover .why-choose-icon {
+  transform: scale(1.06);
+}
+
+.why-choose-card-copy {
+  min-width: 0;
 }
 
 .why-choose-card h3 {
-  margin: 20px 0 8px;
-  color: #1f2937;
-  font-size: 17px;
-  letter-spacing: -0.3px;
+  margin: 2px 0 8px;
+  color: #173b2c;
+  font-size: 16px;
+  letter-spacing: -0.25px;
 }
 
 .why-choose-card p {
@@ -823,6 +869,65 @@
   color: #64748b;
   font-size: 13px;
   line-height: 1.7;
+}
+
+.why-choose-image {
+  position: relative;
+  min-width: 0;
+  min-height: 332px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  align-self: stretch;
+  border-radius: 20px;
+  background: #e7f0e9;
+  box-shadow: 0 12px 30px rgb(23 59 44 / 10%);
+  animation: why-choose-fade-in 700ms ease both;
+}
+
+.why-choose-photo {
+  object-fit: cover;
+}
+
+.why-choose-banner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: linear-gradient(105deg, #16834a, #0f766e);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+@keyframes why-choose-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .why-choose-section .home-feature-heading,
+  .why-choose-card,
+  .why-choose-image {
+    animation: none;
+  }
+
+  .why-choose-card,
+  .why-choose-icon {
+    transition: none;
+  }
 }
 
 .popular-services-grid {
@@ -1549,7 +1654,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .why-choose-grid,
+  .why-choose-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .why-choose-image {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
   .popular-services-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1566,21 +1679,25 @@
   }
 
   .why-choose-grid {
+    grid-template-columns: 1fr;
     gap: 12px;
   }
 
   .why-choose-card {
-    min-height: 205px;
-    padding: 19px 16px;
+    min-height: 0;
+    padding: 20px 18px;
   }
 
   .why-choose-card h3 {
-    margin-top: 16px;
     font-size: 15px;
   }
 
   .why-choose-card p {
     font-size: 12px;
+  }
+
+  .why-choose-image {
+    aspect-ratio: 4 / 3;
   }
 
   .popular-services-grid {

@@ -2,30 +2,30 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarCheck2, House, ShieldCheck, Wallet } from "lucide-react";
+import { CalendarCheck, Clock, House, ShieldCheck, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getPopularServices, type PopularServiceRecord } from "@/lib/api";
 
 const reasons = [
   {
-    title: "Trusted Professionals",
-    description: "Reliable professionals for your home service needs.",
+    title: "Verified Professionals",
+    description: "Skilled and trusted professionals for your home service needs.",
     Icon: ShieldCheck,
   },
   {
+    title: "Easy Booking",
+    description: "Book your desired home service in just a few clicks.",
+    Icon: CalendarCheck,
+  },
+  {
     title: "Transparent Pricing",
-    description: "Clear and fixed prices with no hidden surprises.",
+    description: "Know the service cost clearly before confirming your booking.",
     Icon: Wallet,
   },
   {
-    title: "Easy Booking",
-    description: "Book your required home service with just a few clicks.",
-    Icon: CalendarCheck2,
-  },
-  {
-    title: "All-in-One Platform",
-    description: "Find multiple home services in one convenient place.",
-    Icon: House,
+    title: "Flexible Scheduling",
+    description: "Choose a convenient date and time that fits your schedule.",
+    Icon: Clock,
   },
 ];
 
@@ -34,18 +34,35 @@ export function WhyChooseUs({ id }: { id: string }) {
     <section className="why-choose-section" id={id}>
       <div className="container">
         <div className="home-feature-heading">
-          <span className="home-feature-eyebrow">WHY CHOOSE US</span>
-          <h2>Why Choose ServiceHub?</h2>
-          <p>Your trusted partner for all home service needs.</p>
+          <span className="eyebrow">WHY CHOOSE US</span>
+          <h2>Why Your Home Deserves ServiceHub.</h2>
+          <p>Making home services simple, reliable and stress-free.</p>
         </div>
-        <div className="why-choose-grid">
-          {reasons.map(({ title, description, Icon }) => (
-            <article className="why-choose-card" key={title}>
-              <span className="why-choose-icon"><Icon aria-hidden="true" size={23} strokeWidth={1.8} /></span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
+        <div className="why-choose-layout">
+          <div className="why-choose-grid">
+            {reasons.map(({ title, description, Icon }) => (
+              <article className="why-choose-card" key={title}>
+                <span className="why-choose-icon"><Icon aria-hidden="true" size={38} strokeWidth={1.8} /></span>
+                <div className="why-choose-card-copy">
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="why-choose-image">
+            <Image
+              alt="ServiceHub home services"
+              className="why-choose-photo"
+              fill
+              sizes="(max-width: 900px) 100vw, 42vw"
+              src="/images/why-choose-us.png"
+            />
+            <div className="why-choose-banner">
+              <House aria-hidden="true" size={18} strokeWidth={2} />
+              <span>SERVICEHUB — YOUR HOME, OUR CARE</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
