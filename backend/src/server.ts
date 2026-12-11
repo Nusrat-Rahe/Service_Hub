@@ -33,11 +33,43 @@ const io = new Server(httpServer, {
 });
 configureSocketServer(io);
 
+async function queryAtlasDnsOverHttps(name: string, type: "SRV" | "TXT") {
+  const endpoint = new URL("https://cloudflare-dns.com/dns-query");
+  endpoint.searchParams.set("name", name);
+  endpoint.searchParams.set("type", type);
+  const response = await fetch(endpoint, {
+    headers: { accept: "application/dns-json" },
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Cloudflare DNS-over-HTTPS returned HTTP ${response.status}.`);
+  }
+
+  const result: unknown = await response.json();
+  if (typeof result !== "object" || result === null || !("Status" in result)) {
+    throw new Error("Cloudflare DNS-over-HTTPS returned an invalid response.");
+  }
+  if (result.Status !== 0) {
+    throw new Error(`Cloudflare DNS-over-HTTPS could not resolve the Atlas ${type} record.`);
+  }
+  if (!("Answer" in result) || !Array.isArray(result.Answer)) {
+    return [];
+  }
+  return result.Answer.flatMap((answer: unknown) =>
+    typeof answer === "object" &&
+    answer !== null &&
+    "data" in answer &&
+    typeof answer.data === "string"
+      ? [answer.data]
+      : [],
+  );
+}
+
 async function configureAtlasDnsFallback(mongoUri: string) {
   const match = mongoUri.match(/^mongodb\+srv:\/\/(?:[^@/]+@)?([^/?]+)/i);
   const hostname = match?.[1];
   if (!hostname) {
-    return;
+    return mongoUri;
   }
 
   const lookups = await Promise.allSettled([
@@ -55,7 +87,60 @@ async function configureAtlasDnsFallback(mongoUri: string) {
   if (hasBadResponse) {
     dns.setServers(["1.1.1.1", "1.0.0.1"]);
     console.warn("System DNS returned an invalid Atlas response; retrying DNS via Cloudflare.");
+    return mongoUri;
   }
+
+  const hasTimeout = lookups.some(
+    (result) =>
+      result.status === "rejected" &&
+      result.reason instanceof Error &&
+      "code" in result.reason &&
+      result.reason.code === "ETIMEOUT",
+  );
+  if (!hasTimeout) {
+    return mongoUri;
+  }
+
+  const [srvRecords, txtRecords] = await Promise.all([
+    queryAtlasDnsOverHttps(`_mongodb._tcp.${hostname}`, "SRV"),
+    queryAtlasDnsOverHttps(hostname, "TXT"),
+  ]);
+  const parentDomain = hostname.split(".").slice(1).join(".").toLowerCase();
+  const seedHosts = srvRecords.flatMap((record) => {
+    const fields = record.trim().split(/\s+/);
+    if (fields.length !== 4 || !/^\d+$/.test(fields[2])) {
+      return [];
+    }
+    const target = fields[3].replace(/\.$/, "");
+    if (!parentDomain || !target.toLowerCase().endsWith(`.${parentDomain}`)) {
+      return [];
+    }
+    return [`${target}:${fields[2]}`];
+  });
+  if (seedHosts.length === 0) {
+    throw new Error("Cloudflare DNS-over-HTTPS returned no valid MongoDB Atlas seed hosts.");
+  }
+
+  const uriMatch = mongoUri.match(/^mongodb\+srv:\/\/([^/?#]*)(\/[^?#]*)?(\?[^#]*)?/i);
+  if (!uriMatch) {
+    throw new Error("Could not parse the MongoDB Atlas connection string.");
+  }
+  const authority = uriMatch[1];
+  const credentials = authority.includes("@")
+    ? `${authority.slice(0, authority.lastIndexOf("@"))}@`
+    : "";
+  const options = new URLSearchParams(
+    txtRecords.map((record) => record.replace(/^"|"$/g, "")).join("&"),
+  );
+  new URLSearchParams(uriMatch[3]?.slice(1)).forEach((value, key) => {
+    options.set(key, value);
+  });
+  if (!options.has("tls") && !options.has("ssl")) {
+    options.set("tls", "true");
+  }
+
+  console.warn("Atlas DNS timed out; using Cloudflare DNS-over-HTTPS records for this connection.");
+  return `mongodb://${credentials}${seedHosts.join(",")}${uriMatch[2] ?? ""}?${options.toString()}`;
 }
 
 io.use(async (socket, next) => {
@@ -130,8 +215,8 @@ async function startServer() {
     throw new Error("JWT_SECRET must be set to a random value at least 32 bytes long.");
   }
 
-  await configureAtlasDnsFallback(mongoUri);
-  await mongoose.connect(mongoUri);
+  const resolvedMongoUri = await configureAtlasDnsFallback(mongoUri);
+  await mongoose.connect(resolvedMongoUri);
   await seedServices();
   await seedCategories();
   await expireBookingReservations();

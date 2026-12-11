@@ -3,6 +3,7 @@ import HomeSearch from "@/components/layout/HomeSearch";
 import HomeCategories from "@/components/home/HomeCategories";
 import { PopularServices, WhyChooseUs } from "@/components/home/HomeSections";
 import { ReviewTestimonials } from "@/components/reviews/ReviewTestimonials";
+import { ClipboardCheck, Search, Send } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -47,17 +48,35 @@ export default function HomePage() {
           <h2>Book help in three simple steps</h2>
           <div className="steps-grid">
             <article>
-              <span>01</span>
+              <div className="steps-card-meta">
+                <span className="steps-card-icon" aria-hidden="true">
+                  <Search size={20} strokeWidth={1.8} />
+                </span>
+                <span className="steps-card-divider" aria-hidden="true" />
+                <span className="steps-card-number">01</span>
+              </div>
               <h3>Choose a service</h3>
               <p>Browse home-service categories and find the right option.</p>
             </article>
             <article>
-              <span>02</span>
+              <div className="steps-card-meta">
+                <span className="steps-card-icon" aria-hidden="true">
+                  <Send size={20} strokeWidth={1.8} />
+                </span>
+                <span className="steps-card-divider" aria-hidden="true" />
+                <span className="steps-card-number">02</span>
+              </div>
               <h3>Send a request</h3>
               <p>Share your preferred appointment time and service address.</p>
             </article>
             <article>
-              <span>03</span>
+              <div className="steps-card-meta">
+                <span className="steps-card-icon" aria-hidden="true">
+                  <ClipboardCheck size={20} strokeWidth={1.8} />
+                </span>
+                <span className="steps-card-divider" aria-hidden="true" />
+                <span className="steps-card-number">03</span>
+              </div>
               <h3>Track the response</h3>
               <p>Check your request status from your user dashboard.</p>
             </article>

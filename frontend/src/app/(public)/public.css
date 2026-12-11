@@ -727,13 +727,67 @@
 }
 
 .steps-grid article {
+  position: relative;
+  overflow: hidden;
   padding: 23px;
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border: 1px solid #dcefe6;
+  border-radius: 18px;
   background: #ffffff;
+  box-shadow: 0 8px 24px rgb(24 51 42 / 6%);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
-.steps-grid article > span {
+.steps-grid article::after {
+  position: absolute;
+  top: -34px;
+  right: -34px;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(120 214 181 / 16%) 0%, rgb(120 214 181 / 0%) 72%);
+  content: "";
+  pointer-events: none;
+}
+
+.steps-grid article > * {
+  position: relative;
+  z-index: 1;
+}
+
+.steps-grid article:hover {
+  transform: translateY(-4px);
+  border-color: #c6e7d8;
+  box-shadow: 0 14px 32px rgb(24 51 42 / 10%);
+}
+
+.steps-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.steps-card-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf7f0;
+  color: var(--color-primary);
+}
+
+.steps-card-divider {
+  width: 1px;
+  height: 27px;
+  background: #dce9e2;
+}
+
+.steps-grid .steps-card-number {
   color: var(--color-primary);
   font-weight: 800;
 }
