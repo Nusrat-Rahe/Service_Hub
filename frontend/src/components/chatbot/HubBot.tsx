@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { apiRequest } from "@/lib/api";
 import styles from "./HubBot.module.css";
 
@@ -21,7 +21,7 @@ const welcomeMessage: Message = {
 };
 
 export default function HubBot() {
-  const pathname = usePathname();
+  const { user, isLoadingUser } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([welcomeMessage]);
   const [input, setInput] = useState("");
@@ -87,7 +87,7 @@ export default function HubBot() {
     if (event.key === "Escape") setIsOpen(false);
   }
 
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
+  if (isLoadingUser || user?.role === "admin") return null;
 
   return (
     <div className={styles.root}>
