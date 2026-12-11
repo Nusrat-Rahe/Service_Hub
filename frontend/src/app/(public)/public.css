@@ -283,6 +283,11 @@
   margin: 0 0 28px;
 }
 
+.service-category-overview { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); align-items: center; gap: 23px; }
+.service-category-main-image { position: relative; min-height: 145px; overflow: hidden; border-radius: 14px; background: #e8f2eb; }
+.service-category-main-image img { object-fit: cover; }
+.service-category-overview small { display: block; margin-top: 9px; color: #7d8d83; font-size: 11px; }
+
 .service-category-heading h1 {
   margin: 9px 0;
   color: #1c382d;
@@ -1766,6 +1771,9 @@
   .service-category-grid {
     grid-template-columns: 1fr;
   }
+
+  .service-category-overview { grid-template-columns: 1fr; gap: 16px; }
+  .service-category-main-image { min-height: 190px; }
 
   .terms-policy-page {
     padding: 46px 0 52px;

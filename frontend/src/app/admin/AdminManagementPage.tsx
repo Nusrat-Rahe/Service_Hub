@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowRight, Check, ChevronDown, CirclePlus, Eye, Pencil, Search, SlidersHorizontal, Star, Trash2 } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, Check, ChevronDown, CirclePlus, Eye, Search, SlidersHorizontal, Star, Trash2 } from "lucide-react";
 import type { FormEvent } from "react";
 import { sectionDetails } from "./admin-data";
 import BookingAssignmentDialog from "./bookings/BookingAssignmentDialog";
@@ -20,12 +20,11 @@ function paymentMethodLabel(method: PaymentMethod) {
   return "Cash on Delivery";
 }
 
-function RecordRow({ item, section, onStatusChange, onDelete, onEdit, onOpenBooking }: {
+function RecordRow({ item, section, onStatusChange, onDelete, onOpenBooking }: {
   item: AdminRecord;
   section: string;
   onStatusChange: (id: string, value: string) => void;
   onDelete: (id: string) => void;
-  onEdit: (item: AdminRecord) => void;
   onOpenBooking: (id: string) => void;
 }) {
   return (
@@ -35,7 +34,6 @@ function RecordRow({ item, section, onStatusChange, onDelete, onEdit, onOpenBook
       {section !== "customers" && section !== "admins" && <td>{item.service ?? item.detail ?? "—"}{section === "bookings" && item.category && <span className="admin-table-secondary">{item.category}</span>}{section === "bookings" && item.detail && <span className="admin-table-secondary">{item.detail}</span>}{section === "bookings" && <span className="admin-table-secondary">{item.assignmentStatus === "Assigned" ? `Assigned: ${item.assignedStaffName || "Staff member"}` : "Staff not assigned"}</span>}</td>}
       {(section === "customers" || section === "admins") && <td>{item.detail}</td>}
       {(section === "bookings" || section === "payments" || section === "reviews" || section === "notifications") && <td>{item.date}</td>}
-      {section === "services" && <td className="admin-price">{formatMoney(item.price ?? 0)}</td>}
       {section === "reviews" && <td><span className="admin-rating"><Star size={14} fill="currentColor" />{item.rating}.0</span></td>}
       {section !== "reviews" && section !== "notifications" && <td><span className={`admin-status status-${statusClass(item.status)}`}><i />{item.status}</span></td>}
       {(section === "reviews" || section === "notifications") && <td><span className={`admin-status status-${statusClass(item.status)}`}><i />{item.status}</span></td>}
@@ -44,8 +42,6 @@ function RecordRow({ item, section, onStatusChange, onDelete, onEdit, onOpenBook
         {section === "bookings" && <button aria-label={`View and assign staff for ${item.id}`} className="admin-table-action" onClick={() => onOpenBooking(item.resourceId ?? item.id)} title="Booking details and staff assignment" type="button"><Eye size={15} /></button>}
         {section === "bookings" ? <select aria-label={`Update status for ${item.id}`} className="admin-row-status" onChange={(event) => onStatusChange(item.resourceId ?? item.id, event.target.value)} value={item.status}><option>Pending</option><option>Confirmed</option><option>In Progress</option><option>Completed</option><option>Cancelled</option></select> : null}
         {section === "reviews" && item.status === "Pending" ? <button className="admin-table-action" onClick={() => onStatusChange(item.resourceId ?? item.id, "Published")} title="Publish review" type="button"><Check size={16} /></button> : null}
-        {section === "services" && <button className="admin-table-action" onClick={() => onEdit(item)} title="Edit service" type="button"><Pencil size={14} /></button>}
-        {section === "services" && <button className="admin-table-action" onClick={() => onStatusChange(item.resourceId ?? item.id, item.status === "Active" ? "Inactive" : "Active")} title="Toggle service status" type="button"><Check size={15} /></button>}
         {section === "customers" && <button className="admin-table-action" onClick={() => onStatusChange(item.resourceId ?? item.id, item.status === "Active" ? "Inactive" : "Active")} title="Toggle customer access" type="button"><Check size={15} /></button>}
         {section === "admins" && <button className="admin-table-action" onClick={() => onStatusChange(item.resourceId ?? item.id, item.status === "Active" ? "Inactive" : "Active")} title="Toggle admin access" type="button"><Check size={15} /></button>}
         {section === "reviews" && item.status !== "Pending" && <button className="admin-table-action" onClick={() => onStatusChange(item.resourceId ?? item.id, item.status === "Published" ? "Hidden" : "Published")} title="Toggle review visibility" type="button"><Check size={15} /></button>}
@@ -66,15 +62,10 @@ export default function AdminManagementPage({ section }: Props) {
   const [showForm, setShowForm] = useState(false);
   const [notice, setNotice] = useState("");
   const [newName, setNewName] = useState("");
-  const [newPrice, setNewPrice] = useState("75");
-  const [newCategory, setNewCategory] = useState("");
-  const [newDescription, setNewDescription] = useState("");
-  const [newImage, setNewImage] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newMessage, setNewMessage] = useState("");
   const [newAudience, setNewAudience] = useState("All customers");
-  const [editingItem, setEditingItem] = useState<AdminRecord | null>(null);
   const [selectedBookingId, setSelectedBookingId] = useState("");
   const [isLoading, setIsLoading] = useState(section !== "reports");
   const [report, setReport] = useState<AdminReport | null>(null);
@@ -120,7 +111,6 @@ export default function AdminManagementPage({ section }: Props) {
   async function updateStatus(id: string, status: string) {
     const endpoints: Record<string, string> = {
       bookings: `/api/admin/bookings/${encodeURIComponent(id)}/status`,
-      services: `/api/admin/services/${encodeURIComponent(id)}`,
       customers: `/api/admin/customers/${encodeURIComponent(id)}/status`,
       admins: `/api/admin/admins/${encodeURIComponent(id)}/status`,
       reviews: `/api/admin/reviews/${encodeURIComponent(id)}/status`,
@@ -159,40 +149,17 @@ export default function AdminManagementPage({ section }: Props) {
     event.preventDefault();
     const name = newName.trim();
     if (!name) return;
-    const parsedPrice = Number(newPrice);
-    if (section === "services" && (!Number.isFinite(parsedPrice) || parsedPrice < 0)) {
-      setNotice("Enter a valid service price.");
-      return;
-    }
     setIsSubmitting(true);
     try {
-      if (section === "services") {
-        const payload = {
-          name,
-          category: newCategory.trim(),
-          description: newDescription.trim(),
-          image: newImage.trim(),
-          price: parsedPrice,
-        };
-        if (editingItem) {
-          await apiRequest(`/api/admin/services/${encodeURIComponent(editingItem.resourceId ?? editingItem.id)}`, { method: "PATCH", body: JSON.stringify(payload) });
-        } else {
-          await apiRequest("/api/admin/services", { method: "POST", body: JSON.stringify(payload) });
-        }
-      } else if (section === "notifications") {
+      if (section === "notifications") {
         await apiRequest("/api/admin/notifications", { method: "POST", body: JSON.stringify({ title: name, message: newMessage.trim(), audience: newAudience, status: "Draft" }) });
       } else if (section === "admins") {
         await apiRequest("/api/admin/admins", { method: "POST", body: JSON.stringify({ fullName: name, email: newEmail.trim(), password: newPassword }) });
       }
       await reloadRecords();
-      setNotice(editingItem ? `${details.singular} updated.` : `${details.singular} added.`);
-      setEditingItem(null);
+      setNotice(`${details.singular} added.`);
       setShowForm(false);
       setNewName("");
-      setNewPrice("75");
-      setNewCategory("");
-      setNewDescription("");
-      setNewImage("");
       setNewEmail("");
       setNewPassword("");
       setNewMessage("");
@@ -204,16 +171,6 @@ export default function AdminManagementPage({ section }: Props) {
     }
   }
 
-  function startEditing(item: AdminRecord) {
-    setEditingItem(item);
-    setNewName(item.name);
-    setNewPrice(String(item.price ?? 0));
-    setNewCategory(item.category ?? "");
-    setNewDescription(item.description ?? "");
-    setNewImage(item.image ?? "");
-    setShowForm(true);
-  }
-
   if (section === "reports") {
     const totalBookings = report?.bookings.reduce((sum, item) => sum + item.bookings, 0) ?? 0;
     const totalRevenue = report?.revenue.reduce((sum, item) => sum + item.revenue, 0) ?? 0;
@@ -222,18 +179,17 @@ export default function AdminManagementPage({ section }: Props) {
 
   return (
     <section className="admin-page">
-      <div className="admin-page-heading"><div><span className="admin-eyebrow">MANAGEMENT</span><h1>{details.title}</h1><p>{details.description}</p></div>{["services", "notifications", "admins"].includes(section) && <button className="admin-button" onClick={() => setShowForm(!showForm)} type="button"><CirclePlus size={17} />{section === "notifications" ? "Create notification" : `Add ${details.singular.toLowerCase()}`}</button>}</div>
+      <div className="admin-page-heading"><div><span className="admin-eyebrow">MANAGEMENT</span><h1>{details.title}</h1><p>{details.description}</p></div>{["notifications", "admins"].includes(section) && <button className="admin-button" onClick={() => setShowForm(!showForm)} type="button"><CirclePlus size={17} />{section === "notifications" ? "Create notification" : `Add ${details.singular.toLowerCase()}`}</button>}</div>
       {showForm && <form className="admin-add-form admin-card" onSubmit={addItem}>
         <label htmlFor="admin-new-record">{section === "notifications" ? "Notification title" : `${details.singular} name`}</label>
         <input autoFocus id="admin-new-record" onChange={(event) => setNewName(event.target.value)} placeholder={`Enter ${details.singular.toLowerCase()} name`} required value={newName} />
-        {section === "services" && <><label htmlFor="admin-new-category">Category</label><input id="admin-new-category" onChange={(event) => setNewCategory(event.target.value)} required value={newCategory} /><label htmlFor="admin-new-description">Description</label><input id="admin-new-description" onChange={(event) => setNewDescription(event.target.value)} required value={newDescription} /><label htmlFor="admin-new-image">Image URL</label><input id="admin-new-image" onChange={(event) => setNewImage(event.target.value)} placeholder="https://… or /images/…" value={newImage} /><label htmlFor="admin-new-price">Starting price (BDT)</label><input id="admin-new-price" min="0" onChange={(event) => setNewPrice(event.target.value)} required step="0.01" type="number" value={newPrice} /></>}
-        {section === "admins" && !editingItem && <><label htmlFor="admin-new-email">Email address</label><input autoComplete="email" id="admin-new-email" onChange={(event) => setNewEmail(event.target.value)} required type="email" value={newEmail} /><label htmlFor="admin-new-password">Temporary password</label><input autoComplete="new-password" id="admin-new-password" minLength={8} onChange={(event) => setNewPassword(event.target.value)} required type="password" value={newPassword} /></>}
+        {section === "admins" && <><label htmlFor="admin-new-email">Email address</label><input autoComplete="email" id="admin-new-email" onChange={(event) => setNewEmail(event.target.value)} required type="email" value={newEmail} /><label htmlFor="admin-new-password">Temporary password</label><input autoComplete="new-password" id="admin-new-password" minLength={8} onChange={(event) => setNewPassword(event.target.value)} required type="password" value={newPassword} /></>}
         {section === "notifications" && <><label htmlFor="admin-new-message">Message</label><textarea id="admin-new-message" onChange={(event) => setNewMessage(event.target.value)} required value={newMessage} /><label htmlFor="admin-new-audience">Audience</label><select id="admin-new-audience" onChange={(event) => setNewAudience(event.target.value)} value={newAudience}><option>All customers</option><option>Active customers</option></select><p className="admin-form-help">Notifications are saved as drafts. Publishing delivers them in the customer account; email/SMS delivery needs a provider.</p></>}
-        <button className="admin-button" disabled={isSubmitting} type="submit">{isSubmitting ? "Saving..." : editingItem ? "Save changes" : section === "notifications" ? "Save draft" : `Save ${details.singular.toLowerCase()}`}</button><button className="admin-button admin-button-outline" onClick={() => { setShowForm(false); setEditingItem(null); setNewName(""); setNewPrice("75"); setNewCategory(""); setNewDescription(""); setNewImage(""); }} type="button">Cancel</button>
+        <button className="admin-button" disabled={isSubmitting} type="submit">{isSubmitting ? "Saving..." : section === "notifications" ? "Save draft" : `Save ${details.singular.toLowerCase()}`}</button><button className="admin-button admin-button-outline" onClick={() => { setShowForm(false); setNewName(""); }} type="button">Cancel</button>
       </form>}
       <div className="admin-card admin-table-card">
         <div className="admin-table-toolbar"><div><h2>{details.title} list</h2><span>{items.length} {details.title.toLowerCase()} total</span></div><div className="admin-table-tools"><label className="admin-table-search"><Search size={16} /><input aria-label={`Search ${details.title.toLowerCase()}`} onChange={(event) => setQuery(event.target.value)} placeholder="Search..." value={query} /></label><label className="admin-filter"><SlidersHorizontal size={15} /><select aria-label="Filter by status" onChange={(event) => setFilter(event.target.value)} value={filter}>{statuses.map((status) => <option key={status}>{status}</option>)}</select><ChevronDown size={13} /></label>{section === "bookings" && <><label className="admin-filter"><select aria-label="Filter by payment status" onChange={(event) => setPaymentStatusFilter(event.target.value)} value={paymentStatusFilter}><option>All payment statuses</option>{[...new Set(items.map((item) => item.paymentStatus).filter((value): value is string => Boolean(value)))].map((value) => <option key={value}>{value}</option>)}</select></label><label className="admin-filter"><select aria-label="Filter by payment method" onChange={(event) => setPaymentMethodFilter(event.target.value)} value={paymentMethodFilter}><option>All payment methods</option>{[...new Set(items.map((item) => item.paymentMethod).filter((value): value is PaymentMethod => Boolean(value)))].map((value) => <option key={value} value={value}>{paymentMethodLabel(value)}</option>)}</select></label></>}</div></div>
-        <div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>ID</th><th>{section === "customers" || section === "admins" ? "Name" : section === "notifications" ? "Title" : "Customer"}</th>{section !== "customers" && section !== "admins" && <th>{section === "notifications" ? "Details" : "Service"}</th>}{(section === "customers" || section === "admins") && <th>Details</th>}{["bookings", "payments", "reviews", "notifications"].includes(section) && <th>Date</th>}{section === "services" && <th>Price</th>}{section === "reviews" && <th>Rating</th>}{section !== "reviews" && section !== "notifications" && <th>Status</th>}{(section === "reviews" || section === "notifications") && <th>Status</th>}{["bookings", "payments"].includes(section) && <th>Amount</th>}<th><span className="sr-only">Actions</span></th></tr></thead><tbody>{filteredItems.map((item) => <RecordRow item={item} key={item.resourceId ?? item.id} onDelete={deleteItem} onEdit={startEditing} onOpenBooking={setSelectedBookingId} onStatusChange={updateStatus} section={section} />)}</tbody></table></div>
+        <div className="admin-table-scroll"><table className="admin-table"><thead><tr><th>ID</th><th>{section === "customers" || section === "admins" ? "Name" : section === "notifications" ? "Title" : "Customer"}</th>{section !== "customers" && section !== "admins" && <th>{section === "notifications" ? "Details" : "Service"}</th>}{(section === "customers" || section === "admins") && <th>Details</th>}{["bookings", "payments", "reviews", "notifications"].includes(section) && <th>Date</th>}{section === "reviews" && <th>Rating</th>}{section !== "reviews" && section !== "notifications" && <th>Status</th>}{(section === "reviews" || section === "notifications") && <th>Status</th>}{["bookings", "payments"].includes(section) && <th>Amount</th>}<th><span className="sr-only">Actions</span></th></tr></thead><tbody>{filteredItems.map((item) => <RecordRow item={item} key={item.resourceId ?? item.id} onDelete={deleteItem} onOpenBooking={setSelectedBookingId} onStatusChange={updateStatus} section={section} />)}</tbody></table></div>
         {isLoading && <div className="admin-table-empty">Loading {details.title.toLowerCase()}…</div>}
         {!isLoading && notice && items.length === 0 && <div className="admin-table-empty">{notice}</div>}
         {!isLoading && filteredItems.length === 0 && items.length > 0 && <div className="admin-table-empty">No matching records. Try changing your search or filters.</div>}

@@ -6,6 +6,7 @@ const subcategorySchema = new Schema(
     name: { type: String, required: true, trim: true, maxlength: 100 },
     slug: { type: String, required: true, trim: true, lowercase: true },
     description: { type: String, required: true, trim: true, maxlength: 1000 },
+    price: { type: Number, min: 0, default: null },
     includes: { type: [String], default: [] },
     duration: { type: String, trim: true, default: "" },
     status: { type: String, enum: ["Active", "Inactive"], default: "Active" },

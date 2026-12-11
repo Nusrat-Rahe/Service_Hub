@@ -22,6 +22,7 @@ import { configureSocketServer } from "./realtime";
 import { seedServices } from "./seedServices";
 import { seedCategories } from "./seedCategories";
 import { expireBookingReservations } from "./bookingReservations";
+import { serviceImageDirectory } from "./serviceImageStorage";
 
 const app = express();
 const httpServer = createServer(app);
@@ -185,6 +186,7 @@ app.use(
     credentials: true,
   })
 );
+app.use("/uploads/services", express.static(serviceImageDirectory, { dotfiles: "deny", index: false }));
 
 app.use(express.json());
 app.use(cookieParser());

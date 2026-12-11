@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { House } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { AuthProvider, useAuth } from "@/components/auth/AuthProvider";
@@ -10,7 +10,9 @@ import "./admin.css";
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <AuthProvider>
-      <AdminLayoutContent>{children}</AdminLayoutContent>
+      <Suspense fallback={<main className="admin-loading"><span>Loading your workspace…</span></main>}>
+        <AdminLayoutContent>{children}</AdminLayoutContent>
+      </Suspense>
     </AuthProvider>
   );
 }

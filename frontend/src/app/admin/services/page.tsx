@@ -1,5 +1,5 @@
-import AdminManagementPage from "../AdminManagementPage";
+import ServiceManagementPage from "../ServiceManagementPage";
 
 export default function AdminServicesPage() {
-  return <AdminManagementPage section="services" />;
+  return <ServiceManagementPage />;
 }

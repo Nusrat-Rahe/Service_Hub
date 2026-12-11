@@ -328,7 +328,7 @@ router.post("/bookings", async (req, res, next) => {
         endTime: slot.endTime,
         address: address.trim(),
         notes: typeof notes === "string" ? notes.trim() : "",
-        price: service.price,
+        price: subcategory.price ?? service.price,
         paymentMethod,
         paymentStatus: isPaid ? "Paid" : "Pending",
         status: isPaid ? "Confirmed" : "Pending",

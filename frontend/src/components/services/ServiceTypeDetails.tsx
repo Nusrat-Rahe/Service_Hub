@@ -74,8 +74,8 @@ function ServiceTypeDetailsContent() {
             {selectedType.duration && <div><span>Estimated duration</span><strong>{selectedType.duration}</strong></div>}
             <div>
               <span>Price information</span>
-              <strong>{`${category.name} from ${formatMoney(category.service.price)}`}</strong>
-              <small>Displayed rate is for the main service; final price depends on the selected work and its requirements.</small>
+              <strong>{formatMoney(selectedType.price ?? category.service.price)}</strong>
+              <small>Price for this service type.</small>
             </div>
           </div>
           <Link

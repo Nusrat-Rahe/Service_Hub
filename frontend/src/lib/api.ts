@@ -6,11 +6,12 @@ export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   const response = await fetch(`${apiUrl}${path}`, {
     ...options,
     credentials: "include",
     headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(options.body && !isFormData ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
     },
   });
@@ -119,20 +120,6 @@ function mapRecord(section: string, record: ApiObject): AdminRecord {
       status,
     };
   }
-  if (section === "services") {
-    return {
-      id: recordId(record),
-      resourceId: recordId(record),
-      name: stringValue(record, "name", "Service"),
-      service: stringValue(record, "category"),
-      category: stringValue(record, "category"),
-      description: stringValue(record, "description"),
-      image: stringValue(record, "image"),
-      detail: stringValue(record, "description"),
-      price: numberValue(record, "price"),
-      status,
-    };
-  }
   if (section === "bookings") {
     const categoryName = stringValue(record, "categoryName");
     const phone = stringValue(record, "phone");
@@ -196,7 +183,6 @@ function mapRecord(section: string, record: ApiObject): AdminRecord {
 
 const sectionEndpoints: Record<string, { endpoint: string; key: string }> = {
   customers: { endpoint: "/api/admin/customers", key: "customers" },
-  services: { endpoint: "/api/admin/services", key: "services" },
   bookings: { endpoint: "/api/admin/bookings", key: "bookings" },
   payments: { endpoint: "/api/admin/payments", key: "payments" },
   reviews: { endpoint: "/api/admin/reviews", key: "reviews" },
@@ -278,8 +264,10 @@ export type SubcategoryRecord = {
   name: string;
   slug: string;
   description: string;
+  price?: number | null;
   includes: string[];
   duration: string;
+  status?: "Active" | "Inactive";
 };
 
 export type CategoryRecord = {
@@ -328,6 +316,83 @@ export type ServiceRecord = {
   price: number;
   status: "Active" | "Inactive";
 };
+
+export type AdminServiceRecord = ServiceRecord & {
+  categoryId: string | null;
+  categoryStatus: "Active" | "Inactive";
+};
+
+export type AdminSubcategoryRecord = SubcategoryRecord & {
+  price: number | null;
+  status: "Active" | "Inactive";
+};
+
+export function getServiceImageUrl(image: string | undefined) {
+  if (!image || !image.startsWith("/uploads/services/")) return image ?? "";
+  return `${apiUrl.replace(/\/$/, "")}${image}`;
+}
+
+export function getAdminServices() {
+  return apiRequest<{ services: AdminServiceRecord[] }>("/api/admin/services");
+}
+
+export function getAdminService(id: string) {
+  return apiRequest<{ service: AdminServiceRecord }>(`/api/admin/services/${encodeURIComponent(id)}`);
+}
+
+export function getAdminSubcategories(serviceId: string) {
+  return apiRequest<{ categoryId: string; subcategories: AdminSubcategoryRecord[] }>(
+    `/api/admin/services/${encodeURIComponent(serviceId)}/sub-categories`,
+  );
+}
+
+export function createAdminService(formData: FormData) {
+  return apiRequest<{ service: AdminServiceRecord }>("/api/admin/services", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export function updateAdminService(id: string, formData: FormData) {
+  return apiRequest<{ service: AdminServiceRecord }>(`/api/admin/services/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: formData,
+  });
+}
+
+export function deleteAdminService(id: string) {
+  return apiRequest<{ message: string }>(`/api/admin/services/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+export function createAdminSubcategory(
+  serviceId: string,
+  payload: { name: string; description: string; price: number },
+) {
+  return apiRequest<{ subcategory: AdminSubcategoryRecord }>(
+    `/api/admin/services/${encodeURIComponent(serviceId)}/sub-categories`,
+    { method: "POST", body: JSON.stringify(payload) },
+  );
+}
+
+export function updateAdminSubcategory(
+  serviceId: string,
+  subcategoryId: string,
+  payload: Partial<{ name: string; description: string; price: number; status: "Active" | "Inactive" }>,
+) {
+  return apiRequest<{ subcategory: AdminSubcategoryRecord }>(
+    `/api/admin/services/${encodeURIComponent(serviceId)}/sub-categories/${encodeURIComponent(subcategoryId)}`,
+    { method: "PATCH", body: JSON.stringify(payload) },
+  );
+}
+
+export function deactivateAdminSubcategory(serviceId: string, subcategoryId: string) {
+  return apiRequest<{ message: string }>(
+    `/api/admin/services/${encodeURIComponent(serviceId)}/sub-categories/${encodeURIComponent(subcategoryId)}`,
+    { method: "DELETE" },
+  );
+}
 
 export type BookingRecord = {
   _id: string;

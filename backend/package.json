@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsx --test tests/adminAuthorization.test.ts tests/bookingAssignment.test.ts tests/bookingCancellation.test.ts tests/chatbotValidation.test.ts tests/supportValidation.test.ts tests/passwordReset.test.ts tests/profileValidation.test.ts tests/staffValidation.test.ts",
+    "test": "tsx --test tests/adminAuthorization.test.ts tests/adminServiceValidation.test.ts tests/bookingAssignment.test.ts tests/bookingCancellation.test.ts tests/chatbotValidation.test.ts tests/supportValidation.test.ts tests/passwordReset.test.ts tests/profileValidation.test.ts tests/staffValidation.test.ts",
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "build": "tsc"
@@ -22,6 +22,7 @@
     "express-rate-limit": "^8.7.5",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.11.2",
+    "multer": "^2.5.0",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
@@ -29,6 +30,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^26.6.5",
     "nodemon": "^3.1.14",
     "tsx": "^4.23.15",

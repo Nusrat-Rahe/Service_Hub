@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarCheck, Clock, House, ShieldCheck, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getPopularServices, type PopularServiceRecord } from "@/lib/api";
+import { getPopularServices, getServiceImageUrl, type PopularServiceRecord } from "@/lib/api";
 
 const reasons = [
   {
@@ -118,7 +118,7 @@ export function PopularServices({ id }: { id: string }) {
                       fill
                       onError={() => setFailedImages((current) => new Set(current).add(service._id))}
                       sizes="(max-width: 600px) 100vw, (max-width: 800px) 50vw, 33vw"
-                      src={service.image}
+                      src={getServiceImageUrl(service.image)}
                       unoptimized
                     />
                   ) : null}

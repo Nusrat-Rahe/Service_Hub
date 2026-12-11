@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getCategories, type CategoryRecord } from "@/lib/api";
+import { getCategories, getServiceImageUrl, type CategoryRecord } from "@/lib/api";
 
 export default function HomeCategories() {
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
@@ -24,7 +24,7 @@ export default function HomeCategories() {
         <Link className="category-card" href={`/services/${category.slug}`} key={category._id}>
           <span
             className="category-image"
-            style={category.service.image ? { backgroundImage: `url("${category.service.image}")` } : undefined}
+            style={category.service.image ? { backgroundImage: `url("${getServiceImageUrl(category.service.image)}")` } : undefined}
           />
           <strong>{category.name}</strong>
           <span>{category.service.description}</span>

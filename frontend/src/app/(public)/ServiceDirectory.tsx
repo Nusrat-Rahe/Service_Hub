@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { getCategories, getServices, type CategoryRecord, type ServiceRecord } from "@/lib/api";
+import { getCategories, getServiceImageUrl, getServices, type CategoryRecord, type ServiceRecord } from "@/lib/api";
 import { formatMoney } from "@/lib/money";
 
 const serviceImages: Record<string, string> = {
@@ -89,7 +89,7 @@ function ServiceDirectoryContent() {
         {error ? <div className="services-empty"><h3>Services are temporarily unavailable</h3><p>{error}</p></div> : filteredServices.length ? (
           <div className="services-grid">{filteredServices.map((service) => {
             const serviceKey = service.name.toLocaleLowerCase();
-            const image = serviceImages[serviceKey];
+            const image = getServiceImageUrl(service.image) || serviceImages[serviceKey];
             const serviceCategory = serviceCategories.find((categoryRecord) => categoryRecord.service._id === service._id);
             return (
               <Link className={`service-tile${image ? " has-image" : ""}`} href={serviceCategory ? `/services/${serviceCategory.slug}` : `/services/${service._id}`} key={service._id}>

@@ -4,22 +4,21 @@ import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { Booking } from "../models/Booking";
 import { AdminBookingNotification } from "../models/AdminBookingNotification";
-import { Category } from "../models/Category";
 import { Notification } from "../models/Notification";
 import { Payment } from "../models/Payment";
 import { Review } from "../models/Review";
 import { Service } from "../models/Service";
 import { Slot } from "../models/Slot";
-import { Subcategory } from "../models/Subcategory";
 import { User } from "../models/User";
 import { requireAdmin } from "../middleware/requireAdmin";
-import { ensureServiceCategory } from "../seedCategories";
 import adminBookingAssignmentsRouter from "./adminBookingAssignments";
+import adminServicesRouter from "./adminServices";
 import adminStaffRouter from "./adminStaff";
 
 const router = Router();
 router.use(requireAdmin);
 router.use("/staff", adminStaffRouter);
+router.use("/services", adminServicesRouter);
 router.use("/bookings", adminBookingAssignmentsRouter);
 
 const paymentMethods = ["bkash", "card", "cod", "bkash_demo", "card_demo"] as const;
@@ -85,10 +84,6 @@ function routeError(next: NextFunction, error: unknown) {
 
 function isNonEmptyString(value: unknown, maxLength: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
-}
-
-function isPrice(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
 router.get("/overview", async (_req, res, next) => {
@@ -287,119 +282,6 @@ router.post("/admins", async (req, res, next) => {
       res.status(409).json({ message: "An account with this email already exists." });
       return;
     }
-    routeError(next, error);
-  }
-});
-
-router.get("/services", async (_req, res, next) => {
-  try {
-    const services = await Service.find().sort({ createdAt: -1 }).lean();
-    res.json({ services });
-  } catch (error) {
-    routeError(next, error);
-  }
-});
-
-router.post("/services", async (req, res, next) => {
-  const { name, category, description, image, price } = req.body as Record<string, unknown>;
-  if (
-    !isNonEmptyString(name, 100) ||
-    !isNonEmptyString(category, 80) ||
-    !isNonEmptyString(description, 1000) ||
-    (image !== undefined && typeof image !== "string") ||
-    (typeof image === "string" && image.length > 2048) ||
-    !isPrice(price)
-  ) {
-    res.status(400).json({ message: "Provide a name, category, description, and valid price." });
-    return;
-  }
-  const session = await mongoose.startSession();
-  try {
-    let service: InstanceType<typeof Service> | null = null;
-    await session.withTransaction(async () => {
-      const [created] = await Service.create([{
-        name: name.trim(),
-        category: category.trim(),
-        description: description.trim(),
-        image: typeof image === "string" ? image.trim() : "",
-        price,
-      }], { session });
-      service = created;
-      await ensureServiceCategory(created, session, true);
-    });
-    if (!service) throw new Error("The service could not be created.");
-    res.status(201).json({ service });
-  } catch (error) {
-    routeError(next, error);
-  } finally {
-    await session.endSession();
-  }
-});
-
-router.patch("/services/:id", async (req, res, next) => {
-  if (!mongoose.isValidObjectId(req.params.id)) {
-    res.status(400).json({ message: "Invalid service ID." });
-    return;
-  }
-  const { name, category, description, image, price, status } = req.body as Record<string, unknown>;
-  const update: Record<string, string | number> = {};
-  if (name !== undefined) {
-    if (!isNonEmptyString(name, 100)) { res.status(400).json({ message: "Invalid service name." }); return; }
-    update.name = name.trim();
-  }
-  if (category !== undefined) {
-    if (!isNonEmptyString(category, 80)) { res.status(400).json({ message: "Invalid service category." }); return; }
-    update.category = category.trim();
-  }
-  if (description !== undefined) {
-    if (!isNonEmptyString(description, 1000)) { res.status(400).json({ message: "Invalid service description." }); return; }
-    update.description = description.trim();
-  }
-  if (image !== undefined) {
-    if (typeof image !== "string" || image.length > 2048) { res.status(400).json({ message: "Invalid service image URL." }); return; }
-    update.image = image.trim();
-  }
-  if (price !== undefined) {
-    if (!isPrice(price)) { res.status(400).json({ message: "Invalid service price." }); return; }
-    update.price = price;
-  }
-  if (status !== undefined) {
-    if (status !== "Active" && status !== "Inactive") { res.status(400).json({ message: "Invalid service status." }); return; }
-    update.status = status;
-  }
-  try {
-    const service = await Service.findByIdAndUpdate(req.params.id, update, { returnDocument: "after", runValidators: true });
-    if (!service) { res.status(404).json({ message: "Service not found." }); return; }
-    const categoryRecord = await Category.findOne({ serviceId: service._id });
-    if (categoryRecord) {
-      if (typeof update.name === "string") {
-        categoryRecord.name = update.name;
-        categoryRecord.heading = `Choose Your ${update.name} Service`;
-        await categoryRecord.save();
-      }
-      if (typeof update.description === "string") {
-        await Subcategory.updateOne(
-          { categoryId: categoryRecord._id, slug: "general" },
-          { $set: { description: update.description } },
-        );
-      }
-    }
-    res.json({ service });
-  } catch (error) {
-    routeError(next, error);
-  }
-});
-
-router.delete("/services/:id", async (req, res, next) => {
-  if (!mongoose.isValidObjectId(req.params.id)) {
-    res.status(400).json({ message: "Invalid service ID." });
-    return;
-  }
-  try {
-    const service = await Service.findByIdAndDelete(req.params.id);
-    if (!service) { res.status(404).json({ message: "Service not found." }); return; }
-    res.json({ message: "Service deleted." });
-  } catch (error) {
     routeError(next, error);
   }
 });

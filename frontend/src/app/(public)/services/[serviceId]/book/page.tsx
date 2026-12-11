@@ -27,6 +27,7 @@ import {
   createBooking,
   getCategory,
   getService,
+  getServiceImageUrl,
   getServiceSlots,
   type ServiceRecord,
   type CategoryRecord,
@@ -126,6 +127,7 @@ function BookingRequestContent() {
   const selectedServiceName = selectedType?.name ?? service?.name ?? "Service";
   const categoryName = category?.name ?? "Home service";
   const subcategoryName = selectedType?.name ?? "Select service type";
+  const selectedPrice = selectedType?.price ?? service?.price;
 
   useEffect(() => {
     let active = true;
@@ -414,9 +416,9 @@ function BookingRequestContent() {
                 <h2><CalendarDays size={18} /> Booking Summary</h2>
                 <div className="booking-summary-service">
                   <div className="booking-summary-image">
-                    {service?.image ? <Image alt={selectedServiceName} fill sizes="160px" src={service.image} unoptimized /> : null}
+                    {service?.image ? <Image alt={selectedServiceName} fill sizes="160px" src={getServiceImageUrl(service.image)} unoptimized /> : null}
                   </div>
-                  <div><strong>{selectedServiceName}</strong><p>{selectedType?.description ?? service?.description ?? "Professional home service."}</p><b>{service ? formatMoney(service.price) : "—"}</b></div>
+                  <div><strong>{selectedServiceName}</strong><p>{selectedType?.description ?? service?.description ?? "Professional home service."}</p><b>{selectedPrice !== undefined ? formatMoney(selectedPrice) : "—"}</b></div>
                 </div>
                 <dl className="booking-summary-list">
                   <div><dt><CalendarDays size={15} />Date</dt><dd>{date ? formatDhakaDate(date) : "Select date"}</dd></div>
@@ -425,7 +427,7 @@ function BookingRequestContent() {
                   {address && <div><dt><MapPin size={15} />Service Address</dt><dd>{address}</dd></div>}
                   {notes && <div><dt><FileText size={15} />Special Instructions</dt><dd>{notes}</dd></div>}
                 </dl>
-                <div className="booking-summary-total"><strong>Total Amount</strong><b>{service ? formatMoney(service.price) : "—"}</b></div>
+                <div className="booking-summary-total"><strong>Total Amount</strong><b>{selectedPrice !== undefined ? formatMoney(selectedPrice) : "—"}</b></div>
               </aside>
             </div>
             <div className="booking-trust-row"><span><ShieldCheck size={16} />No payment details needed</span><span><CheckCircle2 size={16} />24/7 Customer Support</span><span><CheckCircle2 size={16} />Trusted by ServiceHub Customers</span></div>

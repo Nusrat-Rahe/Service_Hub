@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { getCategory, type CategoryRecord } from "@/lib/api";
+import { getCategory, getServiceImageUrl, type CategoryRecord } from "@/lib/api";
+import { formatMoney } from "@/lib/money";
 
 export default function ServiceCategoryPage({ slug }: { slug: string }) {
   const [category, setCategory] = useState<CategoryRecord | null>(null);
@@ -30,9 +32,25 @@ export default function ServiceCategoryPage({ slug }: { slug: string }) {
           <ArrowLeft size={16} /> All services
         </Link>
         <header className="service-category-heading">
-          <span className="eyebrow">{category.name}</span>
-          <h1>{category.heading}</h1>
-          <p>Select the type of service that best suits your needs.</p>
+          <div className="service-category-overview">
+            {category.service.image && (
+              <div className="service-category-main-image">
+                <Image
+                  alt={category.service.name}
+                  fill
+                  sizes="(max-width: 700px) 100vw, 220px"
+                  src={getServiceImageUrl(category.service.image)}
+                  unoptimized
+                />
+              </div>
+            )}
+            <div>
+              <span className="eyebrow">{category.name}</span>
+              <h1>{category.heading}</h1>
+              <p>{category.service.description}</p>
+              <small>Select the type of service that best suits your needs.</small>
+            </div>
+          </div>
         </header>
         <div className="service-category-grid">
           {category.subcategories.map((serviceType) => (
@@ -46,7 +64,9 @@ export default function ServiceCategoryPage({ slug }: { slug: string }) {
               </span>
               <h2>{serviceType.name}</h2>
               <p>{serviceType.description}</p>
-              <span className="service-category-link">View service details</span>
+              <span className="service-category-link">
+                {formatMoney(serviceType.price ?? category.service.price)} · View service details
+              </span>
             </Link>
           ))}
         </div>
