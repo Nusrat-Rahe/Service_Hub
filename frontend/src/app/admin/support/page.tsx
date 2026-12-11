@@ -11,6 +11,7 @@ import {
   type SupportConversationStatus,
   type SupportConversationSummary,
 } from "@/lib/api";
+import AdminRoute from "../AdminRoute";
 import "./support.css";
 
 function formatDate(value: string) {
@@ -25,7 +26,7 @@ function statusClass(status: SupportConversationStatus) {
   return status.toLowerCase().replace(/\s+/g, "-");
 }
 
-export default function AdminSupportPage() {
+function AdminSupportContent() {
   const [conversations, setConversations] = useState<SupportConversationSummary[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [conversation, setConversation] = useState<SupportConversation | null>(null);
@@ -278,4 +279,8 @@ export default function AdminSupportPage() {
       </div>
     </section>
   );
+}
+
+export default function AdminSupportPage() {
+  return <AdminRoute><AdminSupportContent /></AdminRoute>;
 }

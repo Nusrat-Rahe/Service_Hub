@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, Check, Clock3, MessageSquareText, Star, X } from "lucide-react";
 import { apiRequest, getAdminReviews, type ReviewRecord } from "@/lib/api";
+import AdminRoute from "../AdminRoute";
 import styles from "./reviews.module.css";
 
 function formatReviewDate(value: string) {
@@ -20,7 +21,7 @@ function statusLabel(status: ReviewRecord["status"]) {
   return status === "Hidden" ? "Unpublished" : status;
 }
 
-export default function AdminReviewsPage() {
+function AdminReviewsContent() {
   const [reviews, setReviews] = useState<ReviewRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -129,4 +130,8 @@ export default function AdminReviewsPage() {
       </div>
     </section>
   );
+}
+
+export default function AdminReviewsPage() {
+  return <AdminRoute><AdminReviewsContent /></AdminRoute>;
 }

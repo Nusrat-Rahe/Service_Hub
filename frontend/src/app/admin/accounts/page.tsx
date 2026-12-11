@@ -1,5 +1,6 @@
 import AdminManagementPage from "../AdminManagementPage";
+import AdminRoute from "../AdminRoute";
 
 export default function AdminAccountsPage() {
-  return <AdminManagementPage section="admins" />;
+  return <AdminRoute><AdminManagementPage section="admins" /></AdminRoute>;
 }

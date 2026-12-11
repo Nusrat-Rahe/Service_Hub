@@ -1,5 +1,6 @@
 import AdminPaymentsManagementPage from "../AdminPaymentsManagementPage";
+import AdminRoute from "../AdminRoute";
 
 export default function AdminPaymentsPage() {
-  return <AdminPaymentsManagementPage />;
+  return <AdminRoute><AdminPaymentsManagementPage /></AdminRoute>;
 }

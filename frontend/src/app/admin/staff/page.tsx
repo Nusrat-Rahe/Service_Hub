@@ -1,7 +1,6 @@
 import StaffManagementPage from "../StaffManagementPage";
-
-export const instant = false;
+import AdminRoute from "../AdminRoute";
 
 export default function AdminStaffPage() {
-  return <StaffManagementPage />;
+  return <AdminRoute><StaffManagementPage /></AdminRoute>;
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Bell, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronLeft,
+  Bell, CalendarDays, ChevronDown, ChevronLeft,
   ChevronRight, House, LayoutDashboard, LifeBuoy, LogOut, Menu,
   MessageSquareText, Search, ShieldCheck, Sparkles, Users, X,
 } from "lucide-react";
@@ -34,7 +34,6 @@ const secondaryLinks = [
   { label: "Manage Reviews", href: "/admin/reviews", icon: MessageSquareText },
   { label: "Support Messages", href: "/admin/support", icon: LifeBuoy },
   { label: "Notifications", href: "/admin/notifications", icon: Bell },
-  { label: "Reports & analytics", href: "/admin/reports", icon: ChartNoAxesCombined },
   { label: "Admin accounts", href: "/admin/accounts", icon: ShieldCheck },
 ];
 

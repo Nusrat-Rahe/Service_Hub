@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { FormEvent } from "react";
 import { createAdminSubcategory, getAdminService, type AdminServiceRecord } from "@/lib/api";
+import AdminRoute from "../../../../AdminRoute";
 
-export default function AddSubcategoryPage() {
+function AddSubcategoryContent() {
   const { serviceId } = useParams<{ serviceId: string }>();
   const router = useRouter();
   const [service, setService] = useState<AdminServiceRecord | null>(null);
@@ -70,4 +71,8 @@ export default function AddSubcategoryPage() {
       </form>
     </section>
   );
+}
+
+export default function AddSubcategoryPage() {
+  return <AdminRoute><AddSubcategoryContent /></AdminRoute>;
 }

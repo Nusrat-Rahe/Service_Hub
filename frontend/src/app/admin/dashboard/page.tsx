@@ -1,7 +1,6 @@
 import DashboardOverview from "../DashboardOverview";
-
-export const instant = false;
+import AdminRoute from "../AdminRoute";
 
 export default function AdminDashboardPage() {
-  return <DashboardOverview />;
+  return <AdminRoute><DashboardOverview /></AdminRoute>;
 }

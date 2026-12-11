@@ -1,5 +1,6 @@
 import ServiceManagementPage from "../ServiceManagementPage";
+import AdminRoute from "../AdminRoute";
 
 export default function AdminServicesPage() {
-  return <ServiceManagementPage />;
+  return <AdminRoute><ServiceManagementPage /></AdminRoute>;
 }

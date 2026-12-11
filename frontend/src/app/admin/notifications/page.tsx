@@ -1,5 +1,6 @@
 import AdminManagementPage from "../AdminManagementPage";
+import AdminRoute from "../AdminRoute";
 
 export default function AdminNotificationsPage() {
-  return <AdminManagementPage section="notifications" />;
+  return <AdminRoute><AdminManagementPage section="notifications" /></AdminRoute>;
 }

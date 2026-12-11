@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { FormEvent } from "react";
 import { getAdminService, getServiceImageUrl, updateAdminService, type AdminServiceRecord } from "@/lib/api";
+import AdminRoute from "../../../AdminRoute";
 
-export default function EditMainServicePage() {
+function EditMainServiceContent() {
   const { serviceId } = useParams<{ serviceId: string }>();
   const router = useRouter();
   const [service, setService] = useState<AdminServiceRecord | null>(null);
@@ -75,4 +76,8 @@ export default function EditMainServicePage() {
       </form>
     </section>
   );
+}
+
+export default function EditMainServicePage() {
+  return <AdminRoute><EditMainServiceContent /></AdminRoute>;
 }

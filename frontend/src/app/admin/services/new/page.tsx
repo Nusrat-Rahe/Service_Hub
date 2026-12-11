@@ -6,10 +6,11 @@ import { useState } from "react";
 import { ArrowLeft, CirclePlus, Trash2 } from "lucide-react";
 import type { FormEvent } from "react";
 import { createAdminService } from "@/lib/api";
+import AdminRoute from "../../AdminRoute";
 
 type SubcategoryDraft = { name: string; description: string; price: string };
 
-export default function NewMainServicePage() {
+function NewMainServiceContent() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -100,4 +101,8 @@ export default function NewMainServicePage() {
       </form>
     </section>
   );
+}
+
+export default function NewMainServicePage() {
+  return <AdminRoute><NewMainServiceContent /></AdminRoute>;
 }
