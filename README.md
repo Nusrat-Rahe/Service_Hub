@@ -58,8 +58,6 @@ Also Implemented a Chatbot to support Users.
 <img width="944" height="398" alt="image" src="https://github.com/user-attachments/assets/329bd832-f301-49eb-89c3-31ef4727d7df" />
 
 
-### 🔹 ER Diagram
-<img width="1005" height="1023" alt="image" src="https://github.com/user-attachments/assets/41214913-f342-4b10-9020-098be98c8be3" />
 
 
 ## 🏗️ Tech Stack
