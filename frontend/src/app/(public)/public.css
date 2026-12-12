@@ -97,6 +97,10 @@
   padding-block: 64px;
 }
 
+.explore-services-section {
+  background: var(--color-surface);
+}
+
 .section-heading {
   display: flex;
   align-items: end;

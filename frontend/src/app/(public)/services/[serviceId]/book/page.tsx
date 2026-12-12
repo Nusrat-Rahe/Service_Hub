@@ -225,6 +225,10 @@ function BookingRequestContent() {
       setAuthModal("login");
       return;
     }
+    if (!/^01[3-9]\d{8}$/.test(phone)) {
+      setError("Enter a valid Bangladesh phone number.");
+      return;
+    }
     setError("");
     setStep(3);
   }
@@ -406,7 +410,7 @@ function BookingRequestContent() {
                     </div>
                     <div className="booking-contact-fields">
                       <label>Full Name<input autoComplete="name" maxLength={100} onChange={(event) => setFullName(event.target.value)} required value={fullName} /></label>
-                      <label>Phone Number<input autoComplete="tel" maxLength={30} onChange={(event) => setPhone(event.target.value)} required type="tel" value={phone} /></label>
+                      <label>Phone Number<input autoComplete="tel" inputMode="numeric" maxLength={11} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 11))} pattern="01[3-9][0-9]{8}" placeholder="01XXXXXXXXX" required type="tel" value={phone} /></label>
                       <label>Email Address<input autoComplete="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
                       <label>Service Address<input autoComplete="street-address" maxLength={300} onChange={(event) => setAddress(event.target.value)} required value={address} /></label>
                       <label className="booking-contact-notes">Additional Instructions <span>(Optional)</span><textarea maxLength={1000} onChange={(event) => setNotes(event.target.value)} rows={4} value={notes} /></label>

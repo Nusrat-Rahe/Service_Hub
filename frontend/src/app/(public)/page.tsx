@@ -28,18 +28,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section container">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">Explore ServiceHub</span>
-            <h2>What do you need help with?</h2>
-            <p>Choose a category to explore available services.</p>
+      <section className="section explore-services-section">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">Explore ServiceHub</span>
+              <h2>What do you need help with?</h2>
+              <p>Choose a category to explore available services.</p>
+            </div>
+            <Link className="text-link" href="/services">
+              Browse all services →
+            </Link>
           </div>
-          <Link className="text-link" href="/services">
-            Browse all services →
-          </Link>
+          <HomeCategories />
         </div>
-        <HomeCategories />
       </section>
 
       <section className="how-section" id="how-it-works">

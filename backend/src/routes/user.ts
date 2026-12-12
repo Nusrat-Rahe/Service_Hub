@@ -244,6 +244,7 @@ router.get("/reviews", async (req, res, next) => {
 router.post("/bookings", async (req, res, next) => {
   const { serviceId, categoryId, subcategoryId, slotId, date, fullName, email, phone, address, notes, paymentMethod } = req.body as Record<string, unknown>;
   const bookingDate = typeof date === "string" ? new Date(date) : null;
+  const bookingPhone = typeof phone === "string" ? phone.trim().replace(/[\s()-]/g, "") : "";
   if (
     typeof serviceId !== "string" ||
     !mongoose.isValidObjectId(serviceId) ||
@@ -260,7 +261,7 @@ router.post("/bookings", async (req, res, next) => {
     !isText(fullName, 100) ||
     !isText(email, 254) ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-    !isText(phone, 30) ||
+    !/^01[3-9]\d{8}$/.test(bookingPhone) ||
     !isText(address, 300) ||
     (paymentMethod !== "bkash" && paymentMethod !== "card" && paymentMethod !== "cod") ||
     (notes !== undefined && typeof notes !== "string") ||
@@ -313,7 +314,7 @@ router.post("/bookings", async (req, res, next) => {
         customerId: customer.id,
         customerName: fullName.trim(),
         customerEmail: email.trim().toLowerCase(),
-        phone: phone.trim(),
+        phone: bookingPhone,
         serviceId: service.id,
         categoryId: category._id,
         subcategoryId: subcategory._id,

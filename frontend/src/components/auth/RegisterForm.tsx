@@ -14,6 +14,7 @@ export default function RegisterForm({
   onNavigateAway: () => void;
 }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -91,10 +92,14 @@ export default function RegisterForm({
         autoComplete="new-password"
         id="confirmPassword"
         minLength={8}
+        maxLength={72}
         name="confirmPassword"
+        onToggleVisibility={() =>
+          setShowConfirmPassword((isVisible) => !isVisible)
+        }
         placeholder="Re-enter your password"
         required
-        visible={showPassword}
+        visible={showConfirmPassword}
       />
 
       <div className="auth-terms">
