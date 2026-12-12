@@ -52,6 +52,7 @@ export type AdminRecord = {
   paymentMethod?: PaymentMethod;
   assignmentStatus?: "Unassigned" | "Assigned";
   assignedStaffName?: string;
+  assignedStaffNames?: string[];
 };
 
 function isObject(value: unknown): value is ApiObject {
@@ -128,6 +129,12 @@ function mapRecord(section: string, record: ApiObject): AdminRecord {
     const paymentMethod = stringValue(record, "paymentMethod");
     const assignmentStatus = stringValue(record, "assignmentStatus", "Unassigned");
     const assignedStaffName = stringValue(record, "assignedStaffName");
+    const assignedStaffNames = Array.isArray(record.assignedStaffMembers)
+      ? record.assignedStaffMembers
+        .filter(isObject)
+        .map((member) => stringValue(member, "staffName"))
+        .filter(Boolean)
+      : [];
     const cancellationDetails = status === "Cancelled"
       ? `Cancellation reason: ${stringValue(record, "cancellationReason", "Not recorded")} · Cancelled: ${displayDateTime(record.cancelledAt)}`
       : "";
@@ -145,6 +152,9 @@ function mapRecord(section: string, record: ApiObject): AdminRecord {
       detail: `Phone: ${phone || "—"} · ${address || "—"} · ${paymentMethod ? displayPaymentMethod(paymentMethod) ?? "Not selected" : "Not selected"} · ${paymentStatus}${cancellationDetails ? ` · ${cancellationDetails}` : ""}`,
       assignmentStatus: assignmentStatus === "Assigned" ? "Assigned" : "Unassigned",
       assignedStaffName,
+      assignedStaffNames: assignedStaffNames.length > 0
+        ? assignedStaffNames
+        : assignedStaffName ? [assignedStaffName] : [],
     };
   }
   if (section === "payments") {
@@ -442,6 +452,8 @@ export type AdminBookingDetails = BookingRecord & {
   categoryName?: string;
   address: string;
   assignmentStatus: "Unassigned" | "Assigned";
+  assignedStaffIds?: string[];
+  assignedStaffMembers?: AdminBookingStaffMember[];
   assignedStaffId?: string | null;
   assignedStaffCode?: string;
   assignedStaffName?: string;
@@ -451,6 +463,12 @@ export type AdminBookingDetails = BookingRecord & {
     staffName: string;
     changedAt: string;
   }>;
+};
+
+export type AdminBookingStaffMember = {
+  staffId: string;
+  staffCode: string;
+  staffName: string;
 };
 
 export type AvailableAdminStaff = {
@@ -510,10 +528,10 @@ export function getAvailableAdminStaff(bookingId: string) {
   );
 }
 
-export function assignAdminBookingStaff(bookingId: string, staffId: string) {
+export function assignAdminBookingStaff(bookingId: string, staffIds: string[]) {
   return apiRequest<{ booking: AdminBookingDetails }>(
     `/api/admin/bookings/${encodeURIComponent(bookingId)}/assignment`,
-    { method: "PATCH", body: JSON.stringify({ staffId }) },
+    { method: "PATCH", body: JSON.stringify({ staffIds }) },
   );
 }
 

@@ -69,7 +69,7 @@ function ServiceDirectoryContent() {
           <form className="services-search" action="/services">
             <label className="sr-only" htmlFor="services-search">Search services</label>
             <span className="services-search-icon" aria-hidden="true">⌕</span>
-            <input id="services-search" name="q" defaultValue={query} placeholder="Try “cleaning” or “repairs”" />
+            <input autoComplete="off" id="services-search" name="q" defaultValue={query} onFocus={(event) => { event.currentTarget.value = ""; }} placeholder="Try “cleaning” or “repairs”" />
             {category && <input type="hidden" name="category" value={category} />}
             <button className="button" type="submit">Search</button>
           </form>

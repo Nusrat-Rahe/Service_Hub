@@ -192,7 +192,10 @@ router.patch("/:id", async (req, res, next) => {
       }
       if (changesCategory || deactivating) {
         const activeAssignment = await Booking.exists({
-          assignedStaffId: staff._id,
+          $or: [
+            { assignedStaffIds: staff._id },
+            { assignedStaffId: staff._id },
+          ],
           assignmentStatus: "Assigned",
           status: { $in: activeAssignmentBookingStatuses },
         }).session(session);
@@ -244,7 +247,10 @@ router.delete("/:id", async (req, res, next) => {
       if (!staff) return;
 
       const activeAssignment = await Booking.exists({
-        assignedStaffId: staff._id,
+        $or: [
+          { assignedStaffIds: staff._id },
+          { assignedStaffId: staff._id },
+        ],
         assignmentStatus: "Assigned",
         status: { $in: activeAssignmentBookingStatuses },
       }).session(session);

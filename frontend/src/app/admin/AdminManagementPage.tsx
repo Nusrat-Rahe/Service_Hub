@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowRight, Check, ChevronDown, CirclePlus, Eye, Search, SlidersHorizontal, Star, Trash2 } from "lucide-react";
+import { Archive, ArrowDownToLine, ArrowRight, Check, ChevronDown, CirclePlus, Eye, Search, SlidersHorizontal, Star, Trash2 } from "lucide-react";
 import type { FormEvent } from "react";
 import { sectionDetails } from "./admin-data";
 import BookingAssignmentDialog from "./bookings/BookingAssignmentDialog";
@@ -31,7 +31,7 @@ function RecordRow({ item, section, onStatusChange, onDelete, onOpenBooking }: {
     <tr>
       <td><span className="admin-record-id">{item.id}</span></td>
       <td><span className="admin-table-primary">{item.name}</span>{item.email && <span className="admin-table-secondary">{item.email}</span>}</td>
-      {section !== "customers" && section !== "admins" && <td>{item.service ?? item.detail ?? "—"}{section === "bookings" && item.category && <span className="admin-table-secondary">{item.category}</span>}{section === "bookings" && item.detail && <span className="admin-table-secondary">{item.detail}</span>}{section === "bookings" && <span className="admin-table-secondary">{item.assignmentStatus === "Assigned" ? `Assigned: ${item.assignedStaffName || "Staff member"}` : "Staff not assigned"}</span>}</td>}
+      {section !== "customers" && section !== "admins" && <td>{item.service ?? item.detail ?? "—"}{section === "bookings" && item.category && <span className="admin-table-secondary">{item.category}</span>}{section === "bookings" && item.detail && <span className="admin-table-secondary">{item.detail}</span>}{section === "bookings" && <span className="admin-table-secondary">{item.assignmentStatus === "Assigned" ? `Assigned: ${item.assignedStaffNames?.join(", ") || item.assignedStaffName || "Staff member"}` : "Staff not assigned"}</span>}</td>}
       {(section === "customers" || section === "admins") && <td>{item.detail}</td>}
       {(section === "bookings" || section === "payments" || section === "reviews" || section === "notifications") && <td>{item.date}</td>}
       {section === "reviews" && <td><span className="admin-rating"><Star size={14} fill="currentColor" />{item.rating}.0</span></td>}
@@ -46,7 +46,7 @@ function RecordRow({ item, section, onStatusChange, onDelete, onOpenBooking }: {
         {section === "admins" && <button className="admin-table-action" onClick={() => onStatusChange(item.resourceId ?? item.id, item.status === "Active" ? "Inactive" : "Active")} title="Toggle admin access" type="button"><Check size={15} /></button>}
         {section === "reviews" && item.status !== "Pending" && <button className="admin-table-action" onClick={() => onStatusChange(item.resourceId ?? item.id, item.status === "Published" ? "Hidden" : "Published")} title="Toggle review visibility" type="button"><Check size={15} /></button>}
         {section === "notifications" && item.status !== "Sent" && <select aria-label={`Update status for ${item.name}`} className="admin-row-status" onChange={(event) => onStatusChange(item.resourceId ?? item.id, event.target.value)} value={item.status}><option>Draft</option><option value="Sent">Publish in-app</option></select>}
-        {section !== "payments" && <button aria-label={`Remove ${item.name}`} className="admin-table-action is-delete" onClick={() => onDelete(item.resourceId ?? item.id)} title="Remove" type="button"><Trash2 size={15} /></button>}
+        {section !== "payments" && <button aria-label={`${section === "bookings" ? "Archive booking for" : "Remove"} ${item.name}`} className="admin-table-action is-delete" onClick={() => onDelete(item.resourceId ?? item.id)} title={section === "bookings" ? "Archive booking" : "Remove"} type="button">{section === "bookings" ? <Archive size={15} /> : <Trash2 size={15} />}</button>}
       </td>
     </tr>
   );
@@ -128,19 +128,23 @@ export default function AdminManagementPage({ section }: Props) {
     const message = section === "customers"
       ? "Deactivate this customer account?"
       : section === "bookings"
-        ? "Cancel this booking?"
+        ? "Archive this booking from the admin list? The booking and its payment, assignment, and customer history will be preserved."
         : `Permanently remove this ${details.singular.toLowerCase()}?`;
     if (!window.confirm(message)) return;
     try {
       if (section === "customers") {
         await apiRequest(`/api/admin/customers/${encodeURIComponent(id)}/status`, { method: "PATCH", body: JSON.stringify({ status: "Inactive" }) });
       } else if (section === "bookings") {
-        await apiRequest(`/api/admin/bookings/${encodeURIComponent(id)}/status`, { method: "PATCH", body: JSON.stringify({ status: "Cancelled" }) });
+        await apiRequest(`/api/admin/bookings/${encodeURIComponent(id)}`, { method: "DELETE" });
       } else {
         await apiRequest(`/api/admin/${section}/${encodeURIComponent(id)}`, { method: "DELETE" });
       }
       await reloadRecords();
-      setNotice(section === "customers" ? "Customer access deactivated." : `${details.singular} removed.`);
+      setNotice(section === "customers"
+        ? "Customer access deactivated."
+        : section === "bookings"
+          ? "Booking archived. Its history was preserved."
+          : `${details.singular} removed.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : `Could not remove ${details.singular.toLowerCase()}.`);
     }

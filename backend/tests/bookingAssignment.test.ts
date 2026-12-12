@@ -5,6 +5,10 @@ import {
   getDhakaDayRange,
   schedulesOverlap,
 } from "../src/bookingAssignment";
+import {
+  getAssignedStaffIds,
+  parseStaffAssignmentIds,
+} from "../src/bookingStaffAssignment";
 
 const date = new Date("2026-12-12T03:00:00.000Z");
 
@@ -72,5 +76,61 @@ test("invalid booking times fail closed", () => {
       { date, startTime: "10:00", endTime: "11:00" },
     ),
     /invalid time/,
+  );
+});
+
+test("staff assignment accepts multiple unique ObjectIds", () => {
+  const result = parseStaffAssignmentIds({
+    staffIds: [
+      "64b000000000000000000001",
+      "64b000000000000000000002",
+    ],
+  });
+  assert.deepEqual(result, {
+    staffIds: ["64b000000000000000000001", "64b000000000000000000002"],
+  });
+});
+
+test("staff assignment accepts the legacy single staffId payload", () => {
+  assert.deepEqual(
+    parseStaffAssignmentIds({ staffId: "64b000000000000000000001" }),
+    { staffIds: ["64b000000000000000000001"] },
+  );
+});
+
+test("staff assignment rejects duplicate or malformed ObjectIds", () => {
+  assert.match(
+    parseStaffAssignmentIds({
+      staffIds: ["64b000000000000000000001", "64B000000000000000000001"],
+    }).error ?? "",
+    /only be selected once/,
+  );
+  assert.match(
+    parseStaffAssignmentIds({ staffIds: ["not-an-object-id"] }).error ?? "",
+    /valid staff members/,
+  );
+});
+
+test("legacy booking assignment IDs remain available when the new array is empty", () => {
+  assert.deepEqual(
+    getAssignedStaffIds({
+      assignedStaffIds: [],
+      assignedStaffId: "64b000000000000000000001",
+    }),
+    ["64b000000000000000000001"],
+  );
+});
+
+test("booking assignment reads and deduplicates all assigned staff IDs", () => {
+  assert.deepEqual(
+    getAssignedStaffIds({
+      assignedStaffIds: [
+        "64b000000000000000000001",
+        "64b000000000000000000002",
+        "64B000000000000000000001",
+      ],
+      assignedStaffId: "64b000000000000000000001",
+    }),
+    ["64b000000000000000000001", "64b000000000000000000002"],
   );
 });

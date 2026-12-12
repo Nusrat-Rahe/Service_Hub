@@ -245,6 +245,9 @@ function SearchBar({
       <input
         aria-label="Search services by category"
         onChange={(event) => onChange(event.target.value)}
+        onFocus={() => {
+          if (value) onChange("");
+        }}
         placeholder="What service do you need?"
         type="search"
         value={value}

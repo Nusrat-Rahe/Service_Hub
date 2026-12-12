@@ -35,7 +35,7 @@ export function WhyChooseUs({ id }: { id: string }) {
       <div className="container">
         <div className="home-feature-heading">
           <span className="eyebrow">WHY CHOOSE US</span>
-          <h2>Why Your Home Deserves ServiceHub.</h2>
+          <h2>Why Choose ServiceHub for Your Home?</h2>
           <p>Making home services simple, reliable and stress-free.</p>
         </div>
         <div className="why-choose-layout">

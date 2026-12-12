@@ -33,7 +33,7 @@ function formatBookingDate(value: string) {
 export default function BookingAssignmentDialog({ bookingId, onClose, onChanged }: Props) {
   const [booking, setBooking] = useState<AdminBookingDetails | null>(null);
   const [availableStaff, setAvailableStaff] = useState<AvailableAdminStaff[]>([]);
-  const [selectedStaffId, setSelectedStaffId] = useState("");
+  const [selectedStaffIds, setSelectedStaffIds] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingStaff, setIsLoadingStaff] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -66,10 +66,15 @@ export default function BookingAssignmentDialog({ bookingId, onClose, onChanged 
     setNotice("");
     try {
       const result = await getAvailableAdminStaff(bookingId);
-      const choices = result.availableStaff.filter((member) => member._id !== booking?.assignedStaffId);
-      setAvailableStaff(choices);
-      setSelectedStaffId("");
-      if (choices.length === 0) setError(result.message ?? noAvailableStaffMessage);
+      setAvailableStaff(result.availableStaff);
+      const currentIds = booking?.assignedStaffIds ??
+        (booking?.assignedStaffId ? [booking.assignedStaffId] : []);
+      setSelectedStaffIds(currentIds.filter((id) =>
+        result.availableStaff.some((member) => member._id === id),
+      ));
+      if (result.availableStaff.length === 0) {
+        setError(result.message ?? noAvailableStaffMessage);
+      }
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not check staff availability.");
       setAvailableStaff([]);
@@ -79,25 +84,21 @@ export default function BookingAssignmentDialog({ bookingId, onClose, onChanged 
   }
 
   async function confirmAssignment() {
-    if (!selectedStaffId) {
-      setError("Select an available staff member before confirming.");
+    if (selectedStaffIds.length === 0) {
+      setError("Select at least one available staff member before confirming.");
       return;
     }
     setIsSaving(true);
     setError("");
     setNotice("");
     try {
-      const result = await assignAdminBookingStaff(bookingId, selectedStaffId);
+      const result = await assignAdminBookingStaff(bookingId, selectedStaffIds);
       setBooking(result.booking);
       setShowStaffPicker(false);
       setNotice("Staff assignment saved.");
       onChanged();
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not assign staff to this booking.");
-      if (requestError instanceof Error && requestError.message.startsWith("Sorry! No staff members")) {
-        setAvailableStaff((current) => current.filter((staff) => staff._id !== selectedStaffId));
-        setSelectedStaffId("");
-      }
     } finally {
       setIsSaving(false);
     }
@@ -164,7 +165,16 @@ export default function BookingAssignmentDialog({ bookingId, onClose, onChanged 
               {booking.assignmentStatus === "Assigned" && (
                 <div className="booking-detail-assigned">
                   <span><UserRound size={14} /> Assigned staff</span>
-                  <strong>{booking.assignedStaffCode} · {booking.assignedStaffName}</strong>
+                  <ul>
+                    {(booking.assignedStaffMembers?.length
+                      ? booking.assignedStaffMembers
+                      : booking.assignedStaffName
+                        ? [{ staffId: booking.assignedStaffId ?? "legacy", staffCode: booking.assignedStaffCode ?? "", staffName: booking.assignedStaffName }]
+                        : []
+                    ).map((member) => (
+                      <li key={member.staffId}>{member.staffCode} · {member.staffName}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>
@@ -183,17 +193,49 @@ export default function BookingAssignmentDialog({ bookingId, onClose, onChanged 
 
             {showStaffPicker && (
               <div className="booking-staff-picker">
-                <label htmlFor="booking-staff-select">Available staff for this schedule</label>
+                <span className="booking-staff-picker-title">Available staff for this schedule</span>
                 {isLoadingStaff ? (
                   <p className="admin-table-empty">Checking staff availability…</p>
                 ) : availableStaff.length ? (
                   <>
-                    <select id="booking-staff-select" onChange={(event) => setSelectedStaffId(event.target.value)} value={selectedStaffId}>
-                      <option value="">Select a staff member</option>
+                    <div className="booking-staff-options">
                       {availableStaff.map((member) => (
-                          <option key={member._id} value={member._id}>{member.staffId} · {member.fullName} · {member.phone}</option>
-                        ))}
-                    </select>
+                        <label className="booking-staff-option" key={member._id}>
+                          <input
+                            checked={selectedStaffIds.includes(member._id)}
+                            onChange={() => setSelectedStaffIds((current) =>
+                              current.includes(member._id)
+                                ? current.filter((id) => id !== member._id)
+                                : [...current, member._id],
+                            )}
+                            type="checkbox"
+                          />
+                          <span>
+                            <strong>{member.staffId} · {member.fullName}</strong>
+                            <small>{member.phone}</small>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    {selectedStaffIds.length > 0 && (
+                      <div className="booking-staff-selected">
+                        <span>Selected staff</span>
+                        <ul>
+                          {availableStaff.filter((member) => selectedStaffIds.includes(member._id)).map((member) => (
+                            <li key={member._id}>
+                              {member.staffId} · {member.fullName}
+                              <button
+                                aria-label={`Remove ${member.fullName} from selection`}
+                                onClick={() => setSelectedStaffIds((current) =>
+                                  current.filter((id) => id !== member._id),
+                                )}
+                                type="button"
+                              ><X size={13} /></button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                     <p>Availability will be checked again when you confirm.</p>
                   </>
                 ) : !error ? (
@@ -206,7 +248,7 @@ export default function BookingAssignmentDialog({ bookingId, onClose, onChanged 
             {notice && <p className="admin-notice" role="status">{notice}</p>}
             <div className="staff-dialog-actions">
               {activeBookingStatuses.has(booking.status) && (
-                <button className="admin-button" disabled={isSaving || isLoadingStaff || (showStaffPicker && (!availableStaff.length || !selectedStaffId))} onClick={() => {
+                <button className="admin-button" disabled={isSaving || isLoadingStaff || (showStaffPicker && (!availableStaff.length || !selectedStaffIds.length))} onClick={() => {
                   if (showStaffPicker) void confirmAssignment();
                   else void openStaffPicker();
                 }} type="button">

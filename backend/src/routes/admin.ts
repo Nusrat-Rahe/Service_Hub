@@ -115,7 +115,7 @@ router.get("/overview", async (_req, res, next) => {
           { $sort: { count: -1 } },
           { $limit: 4 },
         ]),
-        Booking.find().sort({ createdAt: -1 }).limit(5).lean(),
+        Booking.find({ archivedAt: null }).sort({ createdAt: -1 }).limit(5).lean(),
       ]);
     res.json({
       customers,
@@ -288,7 +288,7 @@ router.post("/admins", async (req, res, next) => {
 
 router.get("/bookings", async (_req, res, next) => {
   try {
-    const bookings = await Booking.find().sort({ date: -1 }).lean();
+    const bookings = await Booking.find({ archivedAt: null }).sort({ date: -1 }).lean();
     res.json({ bookings });
   } catch (error) {
     routeError(next, error);

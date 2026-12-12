@@ -172,7 +172,7 @@ router.get("/notifications", async (req, res, next) => {
 router.get("/bookings", async (req, res, next) => {
   try {
     const bookings = await Booking.find({ customerId: req.authUserId })
-      .select("-assignedStaffId -assignedStaffCode -assignedStaffName -assignmentDurationMinutes -assignmentHistory")
+      .select("-assignedStaffIds -assignedStaffMembers -assignedStaffId -assignedStaffCode -assignedStaffName -assignmentDurationMinutes -assignmentHistory")
       .sort({ createdAt: -1 })
       .lean();
     res.json({
@@ -399,7 +399,7 @@ router.get("/bookings/:id", async (req, res, next) => {
       _id: req.params.id,
       customerId: req.authUserId,
     })
-      .select("-assignedStaffId -assignedStaffCode -assignedStaffName -assignmentDurationMinutes -assignmentHistory")
+      .select("-assignedStaffIds -assignedStaffMembers -assignedStaffId -assignedStaffCode -assignedStaffName -assignmentDurationMinutes -assignmentHistory")
       .lean();
     if (!booking) {
       res.status(404).json({ message: "Booking not found." });
@@ -653,7 +653,7 @@ router.patch("/bookings/:id/cancel", async (req, res, next) => {
       _id: req.params.id,
       customerId: req.authUserId,
     })
-      .select("-assignedStaffId -assignedStaffCode -assignedStaffName -assignmentDurationMinutes -assignmentHistory")
+      .select("-assignedStaffIds -assignedStaffMembers -assignedStaffId -assignedStaffCode -assignedStaffName -assignmentDurationMinutes -assignmentHistory")
       .lean();
     if (!customerBooking) {
       res.status(404).json({ message: "Booking not found." });
