@@ -1,4 +1,4 @@
-<img width="1900" height="892" alt="image" src="https://github.com/user-attachments/assets/2ce379e3-0b11-42f1-8053-44d0c48df270" /># 🚀 Project Title
+# 🚀 Project Title
 **ServiceHub : A Web-Based Multi-Service Booking and Management System**
 
 ## 📌 Overview
@@ -59,7 +59,6 @@ Also Implemented a Chatbot to support Users.
 <img width="1642" height="925" alt="Screenshot 2026-12-12 140442" src="https://github.com/user-attachments/assets/d913cdc9-d3da-4cd0-962f-fe64ba2af35f" />
 <img width="1728" height="926" alt="Screenshot 2026-12-12 140135" src="https://github.com/user-attachments/assets/6f2ee383-efa9-4408-97b4-c792e0532aac" />
 <img width="1841" height="893" alt="Screenshot 2026-12-12 140647" src="https://github.com/user-attachments/assets/7e6f18a7-5606-4dbd-a02a-f71be5b3540e" />
-
 
 
 
