@@ -21,38 +21,41 @@ Also Implemented a Chatbot to support Users.
 
 ## ✨ Features
 
-**User Features**
-1.Authentication: Customer registration, login, logout, forgot password, and profile management.
-2.Service Browsing: Browse service categories, popular services, subcategories, prices, reviews, and available slots.
-3.Service Booking: Four-step booking process with date, time, customer information, and booking confirmation.
-4.Payment Options: Cash on Delivery, bKash, and Card Payment.
-5.Booking Management: View bookings, booking details, cancel bookings, and track payment status.
-6.Digital Receipts: View and print booking receipts.
-7.Reviews & Ratings: Review completed services.
-8.Notifications: Receive and view booking-related notifications.
-9.Customer Support: Submit support requests, track status, and view admin replies.
-10.Help Center: Access FAQs and help resources.
+**User Features** 
+
+1. Authentication: Customer registration, login, logout, forgot password, and profile management.
+2. Service Browsing: Browse service categories, popular services, subcategories, prices, reviews, and available slots.
+3. Service Booking: Four-step booking process with date, time, customer information, and booking confirmation.
+4. Payment Options: Cash on Delivery, bKash, and Card Payment.
+5. Booking Management: View bookings, booking details, cancel bookings, and track payment status.
+6. Digital Receipts: View and print booking receipts.
+7. Reviews & Ratings: Review completed services.
+8. Notifications: Receive and view booking-related notifications.
+9. Customer Support: Submit support requests, track status, and view admin replies.
+10. Help Center: Access FAQs and help resources.
 
 **Admin Features**
 
-1.Dashboard Overview: Total customers, services, bookings, revenue, average rating, booking charts, popular services, and recent bookings.
-2.Customer Management: View customers and manage account status.
-3.Admin Management: Create, manage, and remove admin accounts with access control.
-4.Service Management: Add, edit, delete services, manage subcategories, upload images, and control service status.
-5.Booking Management: View all bookings, update booking status, assign or reassign staff, manage cancellations, and archive bookings.
-6.Payment Management: View payment history, update payment status, and manage refunds.
-7.Review Management: Approve, hide, delete, and moderate customer reviews and ratings.
-8.Notifications & Reports: Receive real-time booking alerts and view monthly/yearly booking reports, revenue insights, and popular service statistics.
-9.Customer Support Management: Manage customer support requests and respond to customer queries.
+1. Dashboard Overview: Total customers, services, bookings, revenue, average rating, booking charts, popular services, and recent bookings.
+2. Customer Management: View customers and manage account status.
+3. Admin Management: Create, manage, and remove admin accounts with access control.
+4. Service Management: Add, edit, delete services, manage subcategories, upload images, and control service status.
+5. Booking Management: View all bookings, update booking status, assign or reassign staff, manage cancellations, and archive bookings.
+6. Payment Management: View payment history, update payment status, and manage refunds.
+7. Review Management: Approve, hide, delete, and moderate customer reviews and ratings.
+8. Notifications & Reports: Receive real-time booking alerts and view monthly/yearly booking reports, revenue insights, and popular service statistics.
+9. Customer Support Management: Manage customer support requests and respond to customer queries.
 
 **HubBot AI Chatbot**
+
 HubBot is a floating AI-powered chatbot integrated with Google Gemini.
 
-1.Provide information about services.
-2.Explain the booking process.
-3.Guide customers about service availability.
-4.Answer frequently asked questions.
-5.Redirect customers to the Support Center.
+1. A floating AI-powered chatbot integrated with Google Gemini.
+2. Provide information about services.
+3. Explain the booking process.
+4. Guide customers about service availability.
+5. Answer frequently asked questions.
+6. Redirect customers to the Support Center.
 
 ## 🖼️ Project Preview
 <img width="687" height="489" alt="image" src="https://github.com/user-attachments/assets/6161acea-f540-4a30-9c90-dad63280b2ec" />
