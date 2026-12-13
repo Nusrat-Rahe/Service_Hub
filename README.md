@@ -48,7 +48,6 @@ Also Implemented a Chatbot to support Users.
 
 **HubBot AI Chatbot**
 
-HubBot is a floating AI-powered chatbot integrated with Google Gemini.
 
 1. A floating AI-powered chatbot integrated with Google Gemini.
 2. Provide information about services.
